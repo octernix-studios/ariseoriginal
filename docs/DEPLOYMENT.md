@@ -14,11 +14,9 @@ Repo: `github.com/octernix-studios/ariseoriginal`
 
    | Name                   | Production                   | Preview                  |
    | ---------------------- | ---------------------------- | ------------------------ |
-   | `NEXT_PUBLIC_SITE_URL` | `https://ariseoriginal.com`  | leave unset (see note)   |
-   | `RESEND_API_KEY`       | optional                     | optional                 |
-   | `RESEND_AUDIENCE_ID`   | optional                     | optional                 |
+   | `NEXT_PUBLIC_SITE_URL` | `https://www.ariseoriginal.com` | leave unset (see note) |
 
-   > If `NEXT_PUBLIC_SITE_URL` isn't set, the code falls back to `https://ariseoriginal.com`, so canonical/OG URLs always point at the real domain. Vercel automatically adds `X-Robots-Tag: noindex` to preview deployments, so previews won't get indexed.
+   > If `NEXT_PUBLIC_SITE_URL` isn't set, the code falls back to `https://www.ariseoriginal.com`, so canonical/OG URLs always point at the real domain. Vercel automatically adds `X-Robots-Tag: noindex` to preview deployments, so previews won't get indexed.
 
 5. Click **Deploy**.
 
@@ -55,7 +53,7 @@ git checkout main && git merge develop && git push   # → production
 ## 3. Connect the domain (once registered)
 
 1. Vercel → Project → **Settings → Domains** → **Add** → `ariseoriginal.com`.
-2. Vercel will offer to add `www.ariseoriginal.com` too. Accept, and set **www → redirect to apex** (or the other way round; pick one canonical host).
+2. Vercel will offer to add `www.ariseoriginal.com` too. Accept. The live setup uses **www as the main address** (the apex redirects to www). If that's ever changed, update `NEXT_PUBLIC_SITE_URL` to match.
 3. Vercel then shows the DNS records needed. At the domain registrar's DNS panel, add one of these:
 
    **Option A: keep DNS at the registrar (most common)**
@@ -71,13 +69,12 @@ git checkout main && git merge develop && git push   # → production
 
 4. Remove any conflicting existing records (parking-page A records, old CNAMEs on `www`).
 5. Wait for propagation (usually minutes, up to 48 h). The Domains page shows **Valid Configuration** when it's done, and Vercel issues the SSL certificate automatically.
-6. Make sure `NEXT_PUBLIC_SITE_URL` (Production) = `https://ariseoriginal.com`, then **Redeploy** production so metadata uses the final URL.
+6. Make sure `NEXT_PUBLIC_SITE_URL` (Production) is `https://www.ariseoriginal.com` or unset, then **Redeploy** production so metadata uses the final URL.
 
 ### Afterwards
 
-- Add the property in **Google Search Console** (DNS TXT verification) and submit `https://ariseoriginal.com/sitemap.xml`.
+- Add the property in **Google Search Console** (DNS TXT verification) and submit `https://www.ariseoriginal.com/sitemap.xml`.
 - Test the share card in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or by pasting the link in WhatsApp.
-- If you're using Resend for signups, verify the sending domain in Resend (DNS records) before sending launch emails.
 
 ## Phase 1 sign-off checklist
 
@@ -86,4 +83,3 @@ git checkout main && git merge develop && git push   # → production
 - [ ] Push to `develop` produces a preview deploy
 - [ ] `ariseoriginal.com` and `www` resolve with valid SSL
 - [ ] `/robots.txt`, `/sitemap.xml` and `/opengraph-image` load on the live domain
-- [ ] A test signup shows up (Vercel Logs or Resend audience)
