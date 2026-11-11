@@ -73,6 +73,7 @@ git checkout main && git merge develop && git push   # → production
 
 ### Afterwards
 
+- The site ships **noindexed** until launch (`indexable: false` in `src/lib/site.ts`). Flip it to `true` and deploy before the steps below.
 - Add the property in **Google Search Console** (DNS TXT verification) and submit `https://www.ariseoriginal.com/sitemap.xml`.
 - Test the share card in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or by pasting the link in WhatsApp.
 

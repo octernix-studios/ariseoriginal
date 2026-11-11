@@ -46,8 +46,8 @@ export const metadata: Metadata = {
     description: siteConfig.description,
   },
   robots: {
-    index: true,
-    follow: true,
+    index: siteConfig.indexable,
+    follow: siteConfig.indexable,
   },
 };
 

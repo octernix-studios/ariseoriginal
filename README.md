@@ -67,6 +67,10 @@ When adding routes, also add them to `src/app/sitemap.ts`.
 
 **Not built yet** (waiting on the homepage design): core pages, product catalog, Razorpay, final fonts (Cabinet Grotesk + Satoshi or Clash Display + General Sans), colour palette and design system.
 
+## Search indexing
+
+The site is currently **noindexed**: every page has `<meta name="robots" content="noindex, nofollow">` and `robots.txt` doesn't list the sitemap. At launch, set `indexable: true` in `src/lib/site.ts` and deploy. Then submit the sitemap in Google Search Console.
+
 ## Branches & deployment
 
 | Branch    | Deploys to                       |

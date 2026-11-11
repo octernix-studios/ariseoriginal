@@ -11,4 +11,6 @@ export const siteConfig = {
   // Production serves on www (the apex domain redirects there).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
   locale: "en_IN",
+  // Search-engine indexing. Keep false until launch; set true to let Google index the site.
+  indexable: false,
 } as const;
