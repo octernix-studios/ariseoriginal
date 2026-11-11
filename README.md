@@ -41,9 +41,7 @@ src/
 │   ├── not-found.tsx         # 404
 │   ├── opengraph-image.tsx   # Generated 1200×630 social share image
 │   ├── robots.ts             # /robots.txt
-│   ├── sitemap.ts            # /sitemap.xml
-│   └── api/
-│       └── notify/route.ts   # POST launch-signup endpoint
+│   └── sitemap.ts            # /sitemap.xml
 ├── components/               # Shared UI components
 └── lib/
     └── site.ts               # Brand name, tagline, URL: single source of truth
@@ -69,18 +67,15 @@ When adding routes, also add them to `src/app/sitemap.ts`.
 
 **Not built yet** (waiting on the homepage design): core pages, product catalog, Razorpay, final fonts (Cabinet Grotesk + Satoshi or Clash Display + General Sans), colour palette and design system.
 
-## Launch signups
+## Search indexing
 
-The form on `/` posts to `/api/notify`.
-
-- **With `RESEND_API_KEY` + `RESEND_AUDIENCE_ID` set:** each email is added as a contact to that Resend audience.
-- **Without them:** each signup is logged as `[notify] signup: …`. Find these in Vercel → Project → **Logs** (filter for `notify`). Note that Vercel keeps logs only for a limited time, so set up Resend before you start promoting the page.
+The site is currently **noindexed**: every page has `<meta name="robots" content="noindex, nofollow">` and `robots.txt` doesn't list the sitemap. At launch, set `indexable: true` in `src/lib/site.ts` and deploy. Then submit the sitemap in Google Search Console.
 
 ## Branches & deployment
 
 | Branch    | Deploys to                       |
 | --------- | -------------------------------- |
-| `main`    | **Production** (ariseoriginal.com) |
+| `main`    | **Production** (www.ariseoriginal.com) |
 | `develop` | Preview URL for testing          |
 
 Work on `develop` (or feature branches off it), check the preview URL, then merge `develop` → `main` to go live.

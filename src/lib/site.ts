@@ -8,6 +8,9 @@ export const siteConfig = {
   description:
     "ARISE — premium gym compression wear, hoodies, joggers and tees, built for those who set their own standard. Launching soon in India.",
   // Override per environment with NEXT_PUBLIC_SITE_URL (e.g. preview URLs).
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ariseoriginal.com",
+  // Production serves on www (the apex domain redirects there).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
   locale: "en_IN",
+  // Search-engine indexing. Keep false until launch; set true to let Google index the site.
+  indexable: false,
 } as const;

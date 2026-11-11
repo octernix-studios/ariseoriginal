@@ -1,4 +1,3 @@
-import { NotifyForm } from "@/components/notify-form";
 import { siteConfig } from "@/lib/site";
 
 export default function ComingSoonPage() {
@@ -30,12 +29,8 @@ export default function ComingSoonPage() {
 
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
           Premium compression wear, hoodies, joggers and tees. Built for the
-          ones who show up. Be first to know when we drop.
+          ones who show up.
         </p>
-
-        <div className="mt-10 w-full max-w-md">
-          <NotifyForm />
-        </div>
       </section>
 
       <footer className="relative flex flex-col items-center justify-between gap-2 border-t border-line py-6 text-xs text-muted sm:flex-row">
