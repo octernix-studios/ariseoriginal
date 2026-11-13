@@ -6,7 +6,7 @@ export default function ComingSoonPage() {
       {/* Soft spotlight behind the wordmark */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[36rem] w-[36rem] max-w-full -translate-y-1/2 rounded-full bg-white/[0.04] blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[36rem] w-[36rem] max-w-full -translate-y-1/2 rounded-full bg-white blur-3xl"
       />
 
       <header className="relative flex items-center justify-between py-6 text-[11px] font-medium uppercase tracking-[0.3em] text-muted">

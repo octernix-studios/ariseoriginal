@@ -5,10 +5,10 @@
  * The final palette/typography will replace these once the homepage design lands.
  */
 :root {
-  --background: #0a0a0a;
-  --foreground: #f5f5f4;
-  --muted: #8a8a85;
-  --line: #262626;
+  --background: #f5f5f4;
+  --foreground: #0a0a0a;
+  --muted: #63635e;
+  --line: #e2e1de;
 }
 
 @theme inline {
@@ -21,7 +21,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
