@@ -12,6 +12,12 @@ const CELL = 26;
 const RADIUS = 170;
 /* Soft dark blob that follows the cursor, drawn above the letters. */
 const BLOB = 95;
+/*
+ * The canvas reaches PAD px past the letters on every side, so scattered shards and the blob
+ * never get cut off by a hard edge. The blob fades out as the cursor leaves the letters and is
+ * gone before it could touch the canvas edge (PAD - BLOB px out).
+ */
+const PAD = BLOB * 2;
 /* How fast shards break (toward the cursor) and reassemble (after it leaves), per frame. */
 const BREAK = 0.22;
 const MEND = 0.07;
@@ -178,9 +184,9 @@ export function GlitchWordmark({ className }: { className?: string }) {
         else amount[k] = 0;
       }
 
-      const dpr = canvas.width / scene.w;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, scene.w, scene.h);
+      const dpr = canvas.width / (scene.w + PAD * 2);
+      ctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
+      ctx.clearRect(-PAD, -PAD, scene.w + PAD * 2, scene.h + PAD * 2);
       ctx.fillStyle = colour;
       for (let i = 0; i < ox.length; i++) {
         const k = frag[i];
@@ -198,7 +204,10 @@ export function GlitchWordmark({ className }: { className?: string }) {
       }
 
       // The trailing dark blob, above the letters (the model photo still sits in front).
-      blob.alpha += ((cursor.inside ? 1 : 0) - blob.alpha) * 0.12;
+      // Full strength over the letters, fading to nothing PAD - BLOB px away from them.
+      const out = Math.hypot(Math.max(-cursor.x, 0, cursor.x - scene.w), Math.max(-cursor.y, 0, cursor.y - scene.h));
+      const near = cursor.inside ? Math.max(0, 1 - out / (PAD - BLOB)) : 0;
+      blob.alpha += (near - blob.alpha) * 0.12;
       blob.x += (cursor.x - blob.x) * 0.18;
       blob.y += (cursor.y - blob.y) * 0.18;
       if (blob.alpha > 0.01) {
@@ -225,8 +234,8 @@ export function GlitchWordmark({ className }: { className?: string }) {
       const next = await buildScene(width, height).catch(() => null);
       if (disposed || !next) return;
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      canvas.width = Math.round((width + PAD * 2) * dpr);
+      canvas.height = Math.round((height + PAD * 2) * dpr);
       scene = next;
       setLive(true);
       wake();
@@ -273,7 +282,11 @@ export function GlitchWordmark({ className }: { className?: string }) {
           mask: `url(${WORDMARK}) center / contain no-repeat`,
         }}
       />
-      <canvas ref={canvasRef} className={cn("absolute inset-0 size-full transition-opacity duration-300", live ? "opacity-100" : "opacity-0")} />
+      <canvas
+        ref={canvasRef}
+        style={{ inset: -PAD, width: `calc(100% + ${PAD * 2}px)`, height: `calc(100% + ${PAD * 2}px)` }}
+        className={cn("pointer-events-none absolute max-w-none transition-opacity duration-300", live ? "opacity-100" : "opacity-0")}
+      />
     </div>
   );
 }
