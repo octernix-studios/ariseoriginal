@@ -2,29 +2,32 @@
 
 @AGENTS.md
 
+## What it is
+
 A custom storefront for **ARISE**, a premium gym-wear brand in India (compression wear, sweatshirts, joggers, hoodies, tees). Tagline: "Set Your Own Standard."
 
-- **Client:** Aryan Malik (sole owner). **Developer:** Ayush (Octernix).
+- **Client:** Aryan Malik (sole owner). **Developer:** Ayush (Octernix, solo).
 - **Audience:** 16-30, fitness-focused, mostly on mobile. **Positioning:** premium fabric at accessible pricing.
 - Mobile-first, prices in INR, locale `en_IN`.
 
-## Rules (non-negotiable)
+## Rules (from the user, non-negotiable)
 
 1. **Git and Vercel belong to the user.** Edit code only. Don't commit, push, merge, switch branches or deploy unless explicitly asked. Read-only git (status, diff, log) is fine. When done, summarise the changes and suggest a commit message.
-2. **Use only Ayush's credentials and accounts.** Never use Foxxr accounts, logins or MCP connectors in this project, even if they're available in the session.
+2. **Use only Ayush's credentials and accounts.** The Foxxr account is only the Claude Code login. Never use Foxxr accounts, logins or claude.ai MCP connectors (Figma, Vercel, Google, etc.) for this project, even if they're available in the session. Git is done as Ayush Sharma (ayushsharmapro18@gmail.com).
 3. **Before saying a change is done**, run `npm run lint`, `npm run typecheck` and `npm run build`.
-4. **Never copy another brand's** layout, copy, images or branding. YoungLA and Gymshark are mood references only.
+4. **Never copy another brand's** layout, copy, images or branding. YoungLA and Gymshark were mood references for the designer only. **The Figma design is now the source of truth.**
 5. **Never hardcode or commit secrets.** Keep `.env.example` up to date with every env var (names and comments only).
-6. **This Next.js version (16.4.6) has breaking changes.** Read the relevant guide in `node_modules/next/dist/docs/` before writing Next-specific code.
+6. **Don't invent design.** If the Figma file doesn't show something (a state, a page, a breakpoint), build it plainly from the same tokens and components, then list it for the user to review.
+7. **This Next.js version (16.4.6) has breaking changes.** Read the relevant guide in `node_modules/next/dist/docs/` before writing Next-specific code.
 
 ## Stack (do not substitute)
 
 - Next.js 16.4.6 (App Router, Turbopack, Cache Components), React 19.3, TypeScript
 - Tailwind CSS v4, with design tokens defined via `@theme inline` in `src/app/globals.css`
-- Hosted on Vercel. `main` deploys to production (www.ariseoriginal.com; the apex domain redirects to www). `develop` deploys to a preview URL.
-- No CMS, no database, no Shopify/WooCommerce.
-- Payments: Razorpay Standard Checkout only. The Razorpay account is in the client's name, so customer money settles to his bank. The site never touches customer funds.
-- Email: Resend. Order log: a Google Sheet.
+- Hosted on Vercel. `main` deploys to production (www.ariseoriginal.com; the apex domain redirects to www). `develop` deploys to a preview URL. The domain is registered on BigRock in the client's name.
+- No CMS, no database, no Shopify/WooCommerce in Phase 1.
+- **Payments:** Razorpay Standard Checkout only. It already covers UPI (GPay, PhonePe, Paytm), cards and netbanking, so there's no separate UPI integration. The Razorpay account is in the client's name, so money settles to his bank. The site never touches customer funds.
+- **Email:** Resend. **Order log:** a Google Sheet.
 
 ## Scripts
 
@@ -37,35 +40,57 @@ A custom storefront for **ARISE**, a premium gym-wear brand in India (compressio
 
 ## Current state
 
-- **Phase 1 (done):** a coming-soon page at `/`, a 404 page, a generated OG image, `robots.txt` and the sitemap.
-- **Noindexed until launch.** `indexable: false` in `src/lib/site.ts` is the single switch. At launch, set it to `true`.
+- **Launch build (Nov 2026):** the homepage now lives at `/` (the coming-soon page is gone). Built: `/shop` (category filter via `?category=`), `/shop/[slug]` (Product JSON-LD), `/cart`, `/checkout/success`, About, Contact, FAQ, Services, Pricing, Testimonials and the four policy pages. Gallery was skipped (not enough photos); the "Community" nav link points to `/#community`. All copy on these pages is placeholder for the client to approve.
+- **Checkout switch:** `checkoutEnabled` in `src/lib/site.ts` (env `NEXT_PUBLIC_CHECKOUT_ENABLED=true`). Off at launch: every product shows a "Coming soon" badge (cards and product page) and a disabled "Coming soon" button, the header bag is hidden and `create-order` refuses. The cart (`src/lib/cart.ts`) and Razorpay routes are fully built behind it.
+- **Testimonials are placeholders**, so `/testimonials` is noindexed and kept out of menus and the sitemap until real quotes arrive.
+- **Noindexed until launch.** `indexable: false` in `src/lib/site.ts` is the single switch. Don't flip it until the user says so.
 - **Brand config** (name, tagline, URL, locale) lives in `src/lib/site.ts`.
-- **Light theme** (user decision, even though the client leaned dark/moody). Current placeholder tokens: background `#f5f5f4`, foreground `#0a0a0a`, muted `#63635e`, line `#e2e1de`.
-- **Product catalog:** `src/data/products.ts` holds 3 clearly labelled placeholder products, types, lookup helpers (`getProductBySlug`, `getProductById`, `getStock`, `isInStock`), `formatPrice` and `toPaise`, plus a validation step that fails the build on bad data. Prices are whole rupees, GST inclusive. Stock is tracked per colour × size.
-- **Inter is a placeholder font.** The final fonts come from the designer. They must be licensed for commercial web use and self-hosted via `next/font/local` in `src/fonts/`.
+- **Design system (done, from Figma):** colour tokens and named type styles (`type-hero`, `type-heading`, `type-body`, `type-button`, …) live in `src/app/globals.css`. Use these, never raw hex values or one-off font sizes. Only desktop (1440) type sizes were specified; mobile sizes are still to be decided.
+- **Global scales (change in one place):** text sizes are the `--fs-*` variables in `globals.css`, which all 20 `type-*` styles read. Page width is `--container-page` (`max-w-page`), gutters are `--gutter`, and text measures are `max-w-prose-text`, `max-w-intro` and `max-w-blurb`. `Container` is the only page-width wrapper. Never use raw `text-*` sizes or `max-w-[…]` page widths.
+- **Hero:** layered background → dotted wordmark → cut-out model (`components/home/HeroStage.tsx`), with a cursor pull/parallax effect. Slider-ready: add slides in `hero.slides` in `src/data/home.ts` (same 2048×1028 canvas); dots and autoplay appear with 2 or more slides. Banners keep the Figma 1440×703 ratio on desktop, with a slow Ken Burns zoom.
+- **Loading:** `SunLoader` (sun PNG used as a mask, so it takes the text colour), a first-visit `Splash` (pure-CSS fade, once per tab session), `(site)/loading.tsx` between pages, and the `skeleton` utility on image spots.
+- **Image filenames** are SEO-style: `public/products/<slug>/<colour>/arise-<slug>-<colour>-<angle>.webp`.
+- **Fonts:** Anybody (headings) and Onest (body), both free Google Fonts under the SIL OFL licence. They're loaded with `next/font/google`, which self-hosts them at build time. This was chosen over `next/font/local` and is waiting for the user's OK. **Onest has no ₹ glyph**, so every price (₹ sign and digits) is set entirely in Anybody via the `type-price` style. This was the user's decision: one font for the whole price, never split across spans.
+- **Logo:** `src/components/Logo.tsx` renders the wordmark using `currentColor`. The SVG source files are in `public/brand/`. The favicon, `icon.svg` and `apple-icon.png` in `src/app/` come from the rounded-square sun mark.
+- **Homepage decisions:** build it exactly as designed, with prices in ₹ and the designer's images for now. The client supplies real photos, colours and prices after reviewing the homepage. The placeholder images were cut from `design/Homepage.png` into `public/products/` and `public/images/home/`. The category, promo and fabric images are only partial crops, because text is baked into the export.
+- **Deliberate deviations from the design:** "Account" was dropped (accounts are out of scope). The newsletter validates input but isn't connected to any provider, since that's a change request. The countdown adds a DAYS box when more than 24h remain. Tabs show catalog categories. Every discount badge reads "X% OFF". Copy says "colours" (en_IN spelling).
+- **Product catalog (real products, Nov 2026):** `src/data/products.ts` holds the types, helpers and a build-time validation step. 5 products: Zip Hoodie and Classic Hoodie (4 photos per colour in `public/products/zipper-hooded/` and `Normal-hooded/`), plus Compression Top (sleeve length unconfirmed), Waffle Henley and Terry Joggers (no photos yet, so they show a "Launching soon" tile). Photos live per colour, and the product gallery follows the picked colour. `price` is optional: without it the site shows "Price launching soon", there is no JSON-LD offer, and cart/checkout refuse the product. Stock is a placeholder (10 per size). Sizes S–XL. Hoodie fabric is unconfirmed. The flash sale is off the homepage. `--subtle` was darkened from the Figma value for WCAG AA.
 
-## Waiting on the designer
+## Design (arrived; logo variations + homepage only)
 
-A Fiverr designer is delivering the logo, a moodboard and a responsive homepage Figma file around **Nov 18-19, 2026**. Until it arrives, **do not build** the homepage visuals, the final palette or accent colour, the final fonts, or header/footer styling. When it arrives, build from it and extend the same design system to every other page.
+The designer delivered a `.fig` file with logo variations and the responsive homepage. There is no moodboard. Claude can't read `.fig` files, so use these sources, in this order:
+
+1. **Exports in `design/`** (gitignored, local only). `Homepage.png` is a 2x export of the 1440 desktop frame, and `design/slices/` holds readable crops of it. The SVG logos and favicons are there too. **There is no mobile frame.** Read the PNGs as images and match them closely.
+2. **No Figma MCP.** The user declined every Figma connection, so don't suggest one. If a detail can't be read from the exports, ask the user to check it in Figma.
+
+Once the design is readable:
+
+1. **Tokens first:** colours (background, foreground, muted, accent, line, …), font families and sizes, spacing, radii and button styles all go into `globals.css`. Components use only tokens, never raw hex values.
+2. **Fonts:** self-host them (`next/font/google` for Google Fonts, `next/font/local` in `src/fonts/` for anything else). Each font must be licensed for commercial web use. If a font is paid or its licence is unclear, use the closest free Google font as a stand-in and flag the licence. Never download fonts from unofficial sources.
+3. **Logo:** put the SVG variations in `public/` or `src/assets/` and build a `Logo` component. Use it in the header, the footer, the favicon (`src/app/icon.*`) and the OG image. Report which variation went where.
+4. **Homepage:** mobile-first, matching the mobile and desktop frames. Ask before deviating. Build it on a **noindexed preview route** (e.g. `/home-preview`). The coming-soon page stays at `/` until the user confirms the swap.
+5. **Header and footer:** build them from the homepage frames and share them across all pages.
+6. **Extend** the same design system to every other page.
 
 ## Scope
 
 **Agreed with the client (anything else is a change request; flag it):**
-- 9 pages: Home, Shop, About, Services, Gallery, Testimonials, Pricing, Contact, FAQ
+- 9 pages: Home, Shop, About, Services, Gallery, Testimonials, Pricing, Contact, FAQ. Only the homepage is designed; the other eight use the extended design system.
 - A static catalog of up to 20 products
 - Razorpay checkout, an email order notification, basic SEO, copywriting
 - **Also required for Razorpay account activation:** Terms and Conditions, Privacy Policy, Refund/Cancellation Policy and Shipping Policy pages, plus visible contact details. Build these with placeholder text for the client to approve.
 
-**Out of scope (do not build):** an admin panel or CMS, user accounts/login, a reviews system, Shiprocket/Delhivery API integration (the client ships manually), automated WhatsApp messages, a "customize your product" configurator. A later paid upgrade may add Supabase (row-level security, auth, image storage) plus an admin panel. Don't build towards it now.
+**Out of scope (do not build):** an admin panel or CMS, user accounts/login, a reviews system, Shiprocket/Delhivery API integration (the client ships manually), automated WhatsApp messages, a "customize your product" configurator, a separate UPI/GPay/PhonePe/Paytm integration. A later paid upgrade may add an admin panel plus Supabase (row-level security, auth, image storage). Don't build towards it now.
 
-## Build plan (design-independent work first)
+## Build plan (in order, one step at a time; report after each)
 
-1. **Semantic light-theme tokens** (background, foreground, muted, accent, line, …) with placeholder values, so the final design only changes token values, not components.
-2. ~~Product data model~~ (done: `src/data/products.ts`).
-3. **Routes with plain layouts:** `/shop`, `/shop/[slug]`, `/about`, `/contact`, `/faq`, then Services, Gallery, Testimonials, Pricing and the four policy pages. Add every route to `src/app/sitemap.ts`.
-4. **Cart and checkout:** cart state with sizes, colours and quantities, then the Razorpay routes under `src/app/api/razorpay/`.
-5. **SEO:** per-page metadata, Product JSON-LD, product OG images.
-6. **Basic UI components** in `src/components/` (Button, Input, Container, SizeSelector), built on the tokens.
+1. ~~Design tokens + fonts + logo~~ (done).
+2. ~~Product data model~~ (done; placeholder data only, see above).
+3. ~~Basic UI components~~ (done for the homepage). `components/ui` has Container, Button/ButtonLink, Icon, Badge, SectionHeader and Logo. `components/product` has ProductCard, Price and ProductRail. `components/layout` has SiteHeader, MobileMenu, SiteFooter and NewsletterForm. Input and SizeSelector come with the product page and cart.
+4. ~~Homepage~~ (now live at `/`). The section components are in `components/home`, and the copy is in `src/data/home.ts`. Storefront pages live in the `src/app/(site)/` route group, which adds the header and footer. 
+5. ~~Routes~~ (done, except Gallery). `/shop`, `/shop/[slug]`, `/about`, `/contact`, `/faq`, then Services, Gallery, Testimonials, Pricing and the four policy pages. Add every route to `src/app/sitemap.ts`.
+6. ~~Cart and checkout~~ (done; behind the checkout switch, needs keys and env vars). cart state with sizes, colours and quantities, then the Razorpay routes under `src/app/api/razorpay/`.
+7. **SEO:** per-page metadata and Product JSON-LD are done; product OG images remain.
 
 ## Razorpay and order recording
 
@@ -86,12 +111,19 @@ A Fiverr designer is delivering the logo, a moodboard and a responsive homepage 
 
 Vercel Hobby is for non-commercial use only. **Before real payments go live, remind the user** to move to Vercel Pro or Cloudflare Pages. This is the user's decision.
 
+## Working style
+
+- Work in small steps. After each one, say what changed, which files, and whether lint, typecheck and build passed.
+- If something is unclear, ask one short question instead of guessing.
+- Keep a running list of **things needed from the client or designer** and show it when asked. Currently: prices for all 5 products, compression sleeve length, hoodie fabric, photos of the compression top, henley and joggers, real stock counts, business address (hidden until confirmed), support hours, final copy and policy text, shipping fee and free-shipping threshold, size chart, real testimonials, whether the TikTok/YouTube accounts exist, font licences, Razorpay keys (test, then live), Resend + Google Sheet setup.
+
 ## Key files
 
 - `README.md`: stack, scripts, structure, Phase 2 layout
 - `docs/DEPLOYMENT.md`: Vercel and domain setup
 - `src/lib/site.ts`: brand config and the indexing switch
-- `src/data/products.ts`: product catalog, prices, stock, catalog validation
+- `src/data/products.ts`: product data model and placeholder products
 - `src/app/layout.tsx`: root metadata, font, viewport
 - `src/app/globals.css`: design tokens
 - `src/app/sitemap.ts`: add every new route here
+- `design/`: Figma exports and logo files (gitignored, local only)

@@ -1,33 +1,408 @@
 @import "tailwindcss";
 
 /*
- * Placeholder tokens for the coming-soon page.
- * The final palette/typography will replace these once the homepage design lands.
+ * ARISE design tokens, taken from the designer's Figma homepage (1440px frame).
+ * Components use these tokens only, never raw hex values.
  */
 :root {
-  --background: #f5f5f4;
-  --foreground: #0a0a0a;
-  --muted: #63635e;
-  --line: #e2e1de;
+  /* Surfaces */
+  --background: #f1f1f1; /* page background, header */
+  --surface: #ffffff; /* white sections, cards, light buttons */
+
+  /* Text */
+  --foreground: #101010; /* headings, body, dark buttons, dark sections */
+  --muted: #606060; /* prices, inactive tabs, descriptions */
+  --subtle: #6b6b6b; /* colour counts, struck-through prices. Darkened from the Figma #919191 to pass WCAG AA (4.7:1 on the page background). */
+
+  /* Lines */
+  --line: #d4d4d4; /* tab track, stat dividers, progress track */
+  --line-soft: #e2e2e2; /* dividers inside cards */
+
+  /* Accent */
+  --accent: #b22c3a; /* sale badges and sale prices */
+
+  /* On dark surfaces (footer, dark cards, marquee) */
+  --inverse: #ffffff;
+  --inverse-muted: #cfcfcf; /* footer links, newsletter disclaimer */
+  --inverse-subtle: #9f9f9f; /* copyright, dark-card descriptions */
+  --inverse-line: #404040; /* footer dividers */
+
+  /*
+   * Layout: page gutters, the ONE place to change side margins sitewide (Container reads it).
+   * 16px phones, 24px tablets, 60px desktop (the Figma frame's margins).
+   */
+  --gutter: 1rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 3.75rem;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --color-line: var(--line);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
+  --color-line-soft: var(--line-soft);
+  --color-accent: var(--accent);
+  --color-inverse: var(--inverse);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-subtle: var(--inverse-subtle);
+  --color-inverse-line: var(--inverse-line);
+
+  /* Anybody: headings and titles. Onest: body, navigation, buttons. */
+  --font-display: var(--font-anybody), sans-serif;
+  --font-sans: var(--font-onest), sans-serif;
+
+  /*
+   * Max widths, the ONE place to change them sitewide. Tailwind turns these into
+   * max-w-page, max-w-prose-text, max-w-intro and max-w-blurb.
+   */
+  --container-page: 90rem; /* 1440px Figma frame: 1320px content + 60px gutters */
+  --container-prose-text: 46rem; /* long-form text: policies, about */
+  --container-intro: 38rem; /* page intros, newsletter */
+  --container-blurb: 27rem; /* short copy over hero and banner photos */
+
+  --animate-marquee: marquee 40s linear infinite;
+  /* Product gallery swapping to another colour. */
+  --animate-fade-in: fade-in 400ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Banner photos: a slow zoom and drift that never stops ("Ken Burns"). */
+  --animate-ken-burns: ken-burns 24s ease-in-out infinite alternate;
+  @keyframes ken-burns {
+    from {
+      scale: 1;
+      translate: 0 0;
+    }
+    to {
+      scale: 1.08;
+      translate: -1% -1%;
+    }
+  }
+
+  /* Sun loader: slow turn plus a soft pulse. */
+  --animate-sun: sun-spin 2.4s linear infinite, sun-pulse 1.2s ease-in-out infinite alternate;
+  @keyframes sun-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes sun-pulse {
+    to {
+      scale: 0.88;
+      opacity: 0.7;
+    }
+  }
+
+  /* Page-to-page loader: waits 150ms so fast navigations never flash it. */
+  --animate-loader-in: fade-in 300ms ease-out 150ms both;
+
+  /* Skeleton shimmer sweeping across an image spot until the photo covers it. */
+  @keyframes shimmer {
+    to {
+      translate: 100% 0;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Horizontal product rails: keep swipe scrolling, hide the scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Type scale: the ONE place to change text sizes sitewide. Every type-* style below reads
+ * these, so editing --fs-base, for example, resizes all 16px text (body, buttons, nav, prices).
+ * Desktop values are from Figma (1440 frame). The large sizes scale fluidly with the viewport
+ * and reach the Figma size from about 1280px up; the 16/14/12px sizes stay fixed so body text
+ * never drops below a readable size on phones. rem values assume a 16px root.
+ */
+:root {
+  --fs-hero: clamp(2.25rem, 1.2rem + 2.9vw, 3.4375rem); /* 36px phone → 55px desktop: hero heading */
+  --fs-heading: clamp(1.75rem, 1.1rem + 2vw, 2.5rem); /* 28 → 40px: section and banner headings */
+  --fs-feature: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); /* 20 → 24px: card titles, marquee */
+  --fs-stat: clamp(1.0625rem, 0.9rem + 0.4vw, 1.25rem); /* 17 → 20px: stats */
+  --fs-title: clamp(0.9375rem, 0.8rem + 0.35vw, 1.125rem); /* 15 → 18px: product and category names */
+  --fs-base: 1rem; /* 16px: body, nav, buttons, prices */
+  --fs-sm: 0.875rem; /* 14px: descriptions, eyebrows, badges */
+  --fs-xs: 0.75rem; /* 12px: captions, units */
+  --lh-body: 1.5625; /* 25px on 16px body copy */
+  --tracking-wide: 0.1em; /* eyebrows and units */
+}
+
+/*
+ * Type styles (use these in components, never raw text-* sizes). Figma "Auto" line height
+ * maps to `normal`. Uppercase comes from CSS, so the underlying copy keeps normal case.
+ */
+
+/* Anybody SemiBold, uppercase */
+@utility type-hero {
+  /* 55px / 55px: main hero heading */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-hero);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-heading {
+  /* 40px: section headings, promo headlines, newsletter heading */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-heading);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-feature {
+  /* 24px: feature titles, scrolling announcement */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-feature);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-stat {
+  /* 20px: key statistics (280 GSM, 4-WAY) */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-stat);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-title {
+  /* 18px: product names, category titles */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-title);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-countdown {
+  /* 16px: sale countdown numbers */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-callout {
+  /* 14px: small feature callouts */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Anybody Regular, uppercase */
+@utility type-count {
+  /* 14px: category style counts (14 STYLES) */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-progress {
+  /* 12px: sale progress labels (72% CLAIMED) */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-xs);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+@utility type-price {
+  /* 16px: all prices (regular, sale and struck-through). Set in Anybody,
+     not Onest, because Onest has no ₹ glyph. The design used Onest with $. */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-base);
+  line-height: normal;
+  letter-spacing: 0;
+}
+
+/* Onest */
+@utility type-body {
+  /* 16px / 25px: descriptions, newsletter copy, footer brand line */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  letter-spacing: 0;
+}
+@utility type-ui {
+  /* 16px: navigation, stat descriptions, footer and legal links (prices use type-price) */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-base);
+  line-height: normal;
+  letter-spacing: 0;
+}
+@utility type-small {
+  /* 14px: feature and category descriptions */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: 0;
+}
+@utility type-eyebrow {
+  /* 14px, 10% tracking: eyebrows and footer column headings */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+@utility type-badge {
+  /* 14px SemiBold: product badges, image captions */
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-caption {
+  /* 12px: product colour counts (3 colours) */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-xs);
+  line-height: normal;
+  letter-spacing: 0;
+}
+@utility type-unit {
+  /* 12px, 10% tracking: countdown units (HRS, MIN, SEC) */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-xs);
+  line-height: normal;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+@utility type-button {
+  /* 16px SemiBold: CTA buttons and text links */
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-button-sm {
+  /* 14px SemiBold: newsletter Subscribe button */
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+@utility type-tab {
+  /* 16px Regular: product filter tabs */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-base);
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 
 html {
   color-scheme: light;
 }
 
+/*
+ * Loading skeleton for image spots: a soft sweep that the photo paints over once it loads.
+ * The sweep is a transformed pseudo-element, so it runs on the compositor and stays cheap.
+ */
+@utility skeleton {
+  background-color: var(--line-soft);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: -100% 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+      display: none;
+    }
+  }
+}
+
+/*
+ * First-visit splash (components/layout/Splash.tsx). It fades itself out in pure CSS, so it
+ * can never get stuck, even without JavaScript. Return visits in the same tab session skip it:
+ * an inline script adds .splash-seen to <html> before the first paint.
+ */
+.splash {
+  animation: splash-out 500ms ease 900ms forwards;
+}
+.splash-seen .splash {
+  display: none;
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    animation-delay: 300ms;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Visible keyboard focus everywhere; currentColor works on light and dark sections. */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Lock page scroll while the full-screen mobile menu is open. */
+html:has(#mobile-menu:popover-open) {
+  overflow: hidden;
 }
 
 ::selection {
