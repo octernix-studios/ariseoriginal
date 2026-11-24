@@ -1,24 +1,8 @@
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { hero } from "@/data/home";
+import { GlitchWordmark } from "./GlitchWordmark";
 import { HeroStage } from "./HeroStage";
-
-/**
- * The big dotted "ARISE": the logo SVG used as a mask over a dot grid (≈2px dots
- * on a 4.6px pitch, as measured from the design). Purely decorative.
- */
-function DottedWordmark() {
-  return (
-    <div
-      className="aspect-[747/160] w-full"
-      style={{
-        backgroundImage: "radial-gradient(circle, var(--color-inverse) 0.9px, transparent 1.4px)",
-        backgroundSize: "4.6px 4.6px",
-        mask: "url(/brand/arise-wordmark-dark.svg) center / contain no-repeat",
-      }}
-    />
-  );
-}
 
 /** Same height on both layers, so the wordmark and the copy share one frame. */
 const frame = "h-[min(88svh,46rem)] min-h-[34rem] lg:h-[45.1875rem] lg:min-h-0";
@@ -29,7 +13,7 @@ export function Hero() {
       slides={hero.slides}
       wordmark={
         <Container className="pt-8 lg:pt-15">
-          <DottedWordmark />
+          <GlitchWordmark />
         </Container>
       }
     >
