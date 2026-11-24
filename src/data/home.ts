@@ -1,0 +1,110 @@
+/**
+ * Homepage copy and imagery, kept apart from the markup so copy edits never touch components.
+ * Layout and headings are from the Figma design. Fabric claims come from the client's product
+ * sheet (Nov 2026). Prices aren't set yet, so no copy quotes one.
+ * "\n" marks the designer's line breaks in headings.
+ *
+ * ⚠️ PLACEHOLDERS: images are the designer's mock-ups, not the real products.
+ */
+import { formatPrice, type Category } from "./products";
+import { siteConfig } from "@/lib/site";
+
+export type Cta = { label: string; href: string };
+
+export const hero = {
+  title: "Made for the\nones who keep\nmoving.",
+  body: "Compression, hoodies, henleys and joggers cut from premium fabric, priced like the basics they replace.",
+  /**
+   * Slideshow. Each slide is a background plus a cut-out model on the SAME canvas size
+   * (2048×1028, transparent PNG/WebP), so the model lines up and sits in front of the dotted ARISE.
+   * With one slide there's no autoplay or dots; add slides here and they appear automatically.
+   */
+  slides: [
+    {
+      background: "/images/home/arise-hero-background.webp",
+      model: {
+        src: "/images/home/arise-athlete-black-compression-tank.webp",
+        alt: "Athlete wearing a black ARISE compression tank top and training shorts, holding a water bottle",
+      },
+    },
+  ],
+  ctas: [
+    { label: "Shop the latest", href: "/shop" },
+    { label: "Shop compression", href: "/shop?category=compression" },
+  ],
+};
+
+export const stats = [
+  { icon: "bag", value: "280 GSM", label: "Cotton terry joggers" },
+  { icon: "stretch", value: "23% Spandex", label: "Compression stretch" },
+  { icon: "rupee", value: "Honest", label: "Premium, not pricey" },
+  { icon: "calendar", value: `${siteConfig.policy.returnDays} Days`, label: "Easy returns" },
+] as const;
+
+/** Category cards ("Shop by category"), in display order. */
+export const categoryCards: { category: Category; title: string; blurb: string; image: string }[] = [
+  { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put.", image: "/images/home/category-compression.jpg" },
+  { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/images/home/category-hoodies.jpg" },
+  { category: "joggers", title: "Joggers", blurb: "280 GSM cotton terry, built to move.", image: "/images/home/category-joggers.jpg" },
+  // PLACEHOLDER image: the designer's crewneck crop until a henley photo exists.
+  { category: "tees", title: "Henleys", blurb: "Bio-washed cotton waffle knit.", image: "/images/home/category-sweatshirts.jpg" },
+];
+
+export const marquee = [
+  `Free shipping over ${formatPrice(siteConfig.freeShippingOver)}`,
+  "Nylon-spandex compression",
+  "Bio-washed cotton",
+  "Premium fabric",
+  "Built to rise",
+];
+
+/** PLACEHOLDER end time (IST). The flash sale is off the homepage until there is a real sale. */
+export const flashSale = { endsAt: "2026-12-31T23:59:59+05:30" };
+
+export const promos: Record<"compression" | "longSleeve", {
+  title: string; body: string; image: { src: string; alt: string }; ctas: Cta[];
+}> = {
+  compression: {
+    title: "Second skin. Zero\ndistraction.",
+    body: "77% nylon, 23% spandex mesh that moves with every rep and keeps its shape wash after wash. Launching soon.",
+    image: { src: "/images/home/man-training-arise-compression-tank-outdoor-gym.webp", alt: "Man training on outdoor parallel bars in a grey ARISE sleeveless compression top" },
+    ctas: [
+      { label: "Shop compression", href: "/shop?category=compression" },
+      { label: "Find your fit", href: "/faq#size-guide" },
+    ],
+  },
+  longSleeve: {
+    title: "Strong looks\ngood on you.",
+    body: "Built for daily training and cut to move with you. Launching soon.",
+    image: { src: "/images/home/woman-squat-arise-long-sleeve-compression-top.webp", alt: "Woman holding a barbell for a back squat in a black ARISE long-sleeve compression top" },
+    ctas: [
+      { label: "Shop compression", href: "/shop?category=compression" },
+      { label: "Shop all", href: "/shop" },
+    ],
+  },
+};
+
+export const whyArise = {
+  eyebrow: "Why ARISE",
+  title: "Premium fabric.\nHonest price.",
+  body: "Most performance brands charge for the logo. We put the budget into the knit.",
+  cta: { label: "Feel the difference", href: "/about#fabric" },
+  image: { src: "/images/home/fabric.jpg", alt: "Close-up of heavyweight ARISE fleece and its ribbed collar", caption: "Premium fabric, up close" },
+  // Grid order: dark, light, light, dark (checkerboard), as in the design.
+  features: [
+    { label: "280 GSM", title: "Heavier than\nbasics", body: "100% cotton terry joggers with real weight that sit right and keep their shape." },
+    { label: "23% Spandex", title: "Moves like\nyou do", body: "Nylon-spandex compression mesh that flexes through every rep and snaps back." },
+    { label: "Bio-washed", title: "Soft from\nday one", body: "A 240 GSM cotton waffle henley, bio-washed so it feels broken in from the first wear." },
+    { label: "Honest price", title: "Priced like\na basic", body: "Premium construction without the premium-brand markup. Better gear, more of it." },
+  ],
+};
+
+export const community = {
+  images: [
+    { src: "/images/home/community-1.jpg", alt: "Lacing up trainers on a gym bench in an ARISE tee" },
+    { src: "/images/home/community-2.jpg", alt: "Walking through the city in an ARISE sweatshirt and joggers" },
+    { src: "/images/home/community-3.jpg", alt: "Early-morning run in an ARISE hoodie" },
+    { src: "/images/home/community-4.jpg", alt: "Chalked hands gripping a barbell" },
+    { src: "/images/home/community-5.jpg", alt: "Flat lay of ARISE tees, shorts and sports bras" },
+  ],
+};

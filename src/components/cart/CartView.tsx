@@ -1,0 +1,228 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ButtonLink, buttonClass } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
+import { formatPrice, getImages } from "@/data/products";
+import { ImagePlaceholder } from "@/components/product/ImagePlaceholder";
+import { cart, priceCart, useCart, type PricedLine } from "@/lib/cart";
+import { customerFields, type CreateOrderResponse, type Customer } from "@/lib/checkout";
+import { cn } from "@/lib/cn";
+import { loadRazorpay } from "@/lib/razorpay-checkout";
+import { siteConfig } from "@/lib/site";
+
+type Status = { kind: "idle" | "working" | "error" | "info"; message?: string };
+
+const contactLine = `Contact us at ${siteConfig.contact.email} or on Instagram (${siteConfig.social.instagram.handle}).`;
+
+function QtyStepper({ line }: { line: PricedLine }) {
+  const set = (qty: number) => cart.setQty(line, qty);
+  const btn = "grid size-10 place-items-center transition-colors hover:bg-background disabled:text-subtle disabled:hover:bg-transparent";
+  return (
+    <div className="flex items-center border border-line">
+      <button type="button" className={btn} onClick={() => set(line.qty - 1)} aria-label={`Remove one ${line.product.name}`}>
+        <Icon name="minus" className="size-4" />
+      </button>
+      <span className="type-ui w-8 text-center" aria-live="polite">
+        <span className="sr-only">Quantity </span>
+        {line.qty}
+      </span>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => set(line.qty + 1)}
+        disabled={line.qty >= line.maxQty}
+        aria-label={`Add one ${line.product.name}`}
+      >
+        <Icon name="plus" className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+export function CartView() {
+  const router = useRouter();
+  const { lines, count, subtotal, shipping, total } = priceCart(useCart());
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const working = status.kind === "working";
+
+  if (count === 0) {
+    return (
+      <div className="py-10 text-center">
+        <p className="type-feature">Your bag is empty</p>
+        <p className="type-body mt-3 text-muted">Find something worth training in.</p>
+        <ButtonLink href="/shop" className="mt-8">Shop all</ButtonLink>
+      </div>
+    );
+  }
+
+  async function checkout(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const customer = Object.fromEntries(new FormData(e.currentTarget)) as Customer;
+    setStatus({ kind: "working" });
+
+    try {
+      const res = await fetch("/api/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: lines.map(({ productId, colour, size, qty }) => ({ productId, colour, size, qty })), customer }),
+      });
+      const order = (await res.json()) as CreateOrderResponse;
+      if (!order.ok) return setStatus({ kind: "error", message: order.error });
+
+      if (!(await loadRazorpay()) || !window.Razorpay) {
+        return setStatus({ kind: "error", message: "The payment window didn't load. Check your connection and try again." });
+      }
+
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.orderId,
+        name: siteConfig.name,
+        description: `${count} ${count === 1 ? "item" : "items"}`,
+        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
+        theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() },
+        handler: async (payment) => {
+          setStatus({ kind: "working", message: "Confirming your payment…" });
+          try {
+            const verify = await fetch("/api/razorpay/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payment),
+            });
+            if (!verify.ok) throw new Error("verify failed");
+            cart.clear();
+            router.push(`/checkout/success?payment=${encodeURIComponent(payment.razorpay_payment_id)}`);
+          } catch {
+            // Money may have moved: don't ask them to pay again. The webhook still records the order.
+            setStatus({
+              kind: "info",
+              message: `We received a response from the bank but couldn't confirm it here. Please don't pay again. If money was debited, your order is safe. ${contactLine} Payment id: ${payment.razorpay_payment_id}.`,
+            });
+          }
+        },
+        modal: {
+          ondismiss: () =>
+            setStatus((s) => (s.kind === "working" && !s.message ? { kind: "info", message: "Payment cancelled. Your bag is saved, so you can try again." } : s)),
+        },
+      });
+      rzp.on("payment.failed", (r) =>
+        setStatus({
+          kind: "error",
+          message: `Payment failed${r.error.description ? `: ${r.error.description}` : ""}. No money was taken. Try again or use another method.`,
+        }),
+      );
+      rzp.open();
+    } catch {
+      setStatus({ kind: "error", message: "Something went wrong. Check your connection and try again." });
+    }
+  }
+
+  const toFree = siteConfig.freeShippingOver - subtotal;
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-15">
+      <section aria-label="Items in your bag">
+        <ul className="divide-y divide-line border-y border-line">
+          {lines.map((line) => {
+            const image = getImages(line.product, line.colour)[0];
+            return (
+            <li key={`${line.productId}-${line.colour}-${line.size}`} className="flex gap-4 py-5">
+              <Link href={`/shop/${line.product.slug}`} className="skeleton relative aspect-[63/78] w-24 shrink-0 overflow-hidden sm:w-28">
+                {image ? (
+                  <Image src={image.src} alt={image.alt} fill sizes="112px" className="object-cover" />
+                ) : (
+                  <ImagePlaceholder name={line.product.name} className="[&>span]:hidden" />
+                )}
+              </Link>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex justify-between gap-4">
+                  <h2 className="type-title">
+                    <Link href={`/shop/${line.product.slug}`}>{line.product.name}</Link>
+                  </h2>
+                  <p className="type-price shrink-0">{formatPrice(line.lineTotal)}</p>
+                </div>
+                <p className="type-small mt-1 text-muted">
+                  {line.colour} · Size {line.size}
+                </p>
+                <div className="mt-auto flex items-center justify-between pt-4">
+                  <QtyStepper line={line} />
+                  <button type="button" onClick={() => cart.remove(line)} className="type-small text-muted underline underline-offset-4 hover:text-foreground">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </li>
+            );
+          })}
+        </ul>
+        <p className="type-small mt-4 text-muted">
+          {toFree > 0
+            ? `Add ${formatPrice(toFree)} more for free shipping.`
+            : "Your order ships free."}
+        </p>
+      </section>
+
+      <section aria-labelledby="checkout-title" className="bg-surface p-5 sm:p-8 lg:sticky lg:top-24 lg:self-start">
+        <h2 id="checkout-title" className="type-feature">Order summary</h2>
+        <dl className="type-ui mt-6 space-y-3">
+          <div className="flex justify-between">
+            <dt className="text-muted">Subtotal ({count} {count === 1 ? "item" : "items"})</dt>
+            <dd className="type-price">{formatPrice(subtotal)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-muted">Shipping</dt>
+            <dd className="type-price">{shipping ? formatPrice(shipping) : "Free"}</dd>
+          </div>
+          <div className="flex justify-between border-t border-line pt-4">
+            <dt className="type-button">Total</dt>
+            <dd className="type-price font-semibold">{formatPrice(total)}</dd>
+          </div>
+        </dl>
+        <p className="type-caption mt-2 text-muted">Inclusive of all taxes</p>
+
+        {siteConfig.checkoutEnabled ? (
+          <form onSubmit={checkout} className="mt-8">
+            <fieldset disabled={working} className="grid grid-cols-2 gap-4">
+              <legend className="type-eyebrow mb-4 text-muted">Shipping details</legend>
+              {customerFields.map((f) => (
+                <Field
+                  key={f.name}
+                  name={f.name}
+                  label={f.label}
+                  type={f.type ?? "text"}
+                  inputMode={f.inputMode}
+                  autoComplete={f.autoComplete}
+                  pattern={f.pattern}
+                  maxLength={f.maxLength}
+                  required
+                  className={cn(f.wide || f.name === "email" ? "col-span-2" : "col-span-2 sm:col-span-1")}
+                />
+              ))}
+            </fieldset>
+
+            <button type="submit" disabled={working} className={buttonClass("solid", "mt-6 w-full disabled:opacity-60")}>
+              {working ? status.message ?? "Opening payment…" : `Pay ${formatPrice(total)}`}
+              {!working && <Icon name="arrowRight" />}
+            </button>
+            <p role="status" className={cn("type-small mt-4", status.kind === "error" ? "text-accent" : "text-muted")}>
+              {status.kind === "error" || status.kind === "info"
+                ? status.message
+                : "Secure payment by Razorpay: UPI, cards and netbanking."}
+            </p>
+          </form>
+        ) : (
+          <div className="mt-8">
+            <p aria-disabled className={buttonClass("solid", "w-full cursor-not-allowed opacity-60")}>Coming soon</p>
+            <p className="type-small mt-4 text-muted">Online checkout opens soon. Your bag is saved until then.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
