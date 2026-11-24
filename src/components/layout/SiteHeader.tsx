@@ -14,7 +14,7 @@ import { MobileMenu } from "./MobileMenu";
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background">
+    <header className="sticky top-0 z-40 border-b border-line-header bg-background">
       <Container className="grid h-14 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.25rem]">
         <div>
           <MobileMenu />

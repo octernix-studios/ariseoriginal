@@ -50,7 +50,7 @@ export function CatalogView({ active, categories }: Props & { active: Active }) 
         {visible.length} {visible.length === 1 ? "style" : "styles"}
       </p>
 
-      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-10">
+      <ul key={active} className="mt-4 grid motion-safe:animate-fade-in grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-10">
         {visible.map((p) => (
           <li key={p.id}>
             <ProductCard product={p} />

@@ -24,7 +24,7 @@ export function Community() {
           {community.images.map((img) => (
             <li key={img.src} className="snap-start">
               <a href={instagram.url} {...newTab} className="skeleton group relative block aspect-[252/289] overflow-hidden">
-                <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 20vw, 60vw" className="object-cover transition-[scale,filter] duration-700 ease-out group-hover:brightness-90 motion-safe:group-hover:scale-[1.04]" />
+                <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 20vw, 60vw" className="hover-zoom object-cover [@media(hover:hover)]:group-hover:brightness-90" />
                 <span className="sr-only">(opens Instagram in a new tab)</span>
               </a>
             </li>

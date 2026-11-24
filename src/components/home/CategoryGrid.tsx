@@ -19,14 +19,14 @@ export function CategoryGrid() {
             const count = getProductsByCategory(card.category).length;
             return (
               <li key={card.category} className="snap-start">
-                <Link href={`/shop?category=${card.category}`} className="skeleton group relative block aspect-[63/100] overflow-hidden">
-                  <Image src={card.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" className="object-cover object-top transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04]" />
+                <Link href={`/shop?category=${card.category}`} className="skeleton group relative block aspect-[63/100] overflow-hidden [@media(hover:none)]:active:opacity-80">
+                  <Image src={card.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" className="hover-zoom object-cover object-top" />
                   <div className="absolute inset-x-1.5 bottom-1.5 bg-surface p-4 sm:p-5">
                     <h3 className="type-title">{card.title}</h3>
                     <p className="type-small mt-1 text-muted">{card.blurb}</p>
                     <p className="type-count mt-4 flex items-center justify-between border-t border-line-soft pt-4">
                       {count} {count === 1 ? "style" : "styles"}
-                      <Icon name="arrowRight" className="transition-transform group-hover:translate-x-1" />
+                      <Icon name="arrowRight" className="transition-transform duration-(--dur-base) ease-(--ease-out) [@media(hover:hover)]:group-hover:translate-x-1.5" />
                     </p>
                   </div>
                 </Link>

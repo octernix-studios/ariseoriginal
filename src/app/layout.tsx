@@ -70,10 +70,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // suppressHydrationWarning: the splash script adds .splash-seen to <html> before React loads.
+  // suppressHydrationWarning: the splash script adds .splash-seen to <html> before React loads,
+  // and browser extensions (Grammarly etc.) add attributes to <body>. Both are harmless.
   return (
     <html lang="en" suppressHydrationWarning className={`${anybody.variable} ${onest.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body suppressHydrationWarning className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

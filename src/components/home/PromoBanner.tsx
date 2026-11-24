@@ -14,7 +14,7 @@ export function PromoBanner({ promo, id }: { promo: Promo; id: string }) {
   const [primary, secondary] = promo.ctas;
 
   return (
-    <section aria-labelledby={id} className="relative isolate flex overflow-hidden bg-foreground text-inverse lg:aspect-[1440/703] lg:max-h-[90svh]">
+    <section aria-labelledby={id} className="relative isolate flex w-full overflow-hidden bg-foreground text-inverse lg:aspect-[1440/703] lg:max-h-[90svh]">
       <Image src={promo.image.src} alt={promo.image.alt} fill sizes="100vw" className="-z-10 object-cover object-top motion-safe:animate-ken-burns" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-foreground/85 via-foreground/25 to-transparent lg:from-foreground/60 lg:via-foreground/15" />
 

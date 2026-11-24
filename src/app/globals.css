@@ -17,6 +17,7 @@
   /* Lines */
   --line: #d4d4d4; /* tab track, stat dividers, progress track */
   --line-soft: #e2e2e2; /* dividers inside cards */
+  --line-header: #cdcdcd; /* line under the site header */
 
   /* Accent */
   --accent: #b22c3a; /* sale badges and sale prices */
@@ -52,6 +53,7 @@
   --color-subtle: var(--subtle);
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
+  --color-line-header: var(--line-header);
   --color-accent: var(--accent);
   --color-inverse: var(--inverse);
   --color-inverse-muted: var(--inverse-muted);
@@ -341,6 +343,101 @@
 
 html {
   color-scheme: light;
+}
+
+/*
+ * Motion. One place for the site's feel: every interaction eases instead of snapping.
+ * Everything here switches off for visitors who ask for reduced motion.
+ */
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* fast start, soft landing */
+  --dur-fast: 200ms; /* hovers, colour changes */
+  --dur-base: 350ms; /* accordions, menus, fades */
+  --dur-slow: 900ms; /* image zooms */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Anchor links (/#community, /faq#size-guide) glide instead of jumping. */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /*
+   * Default easing for interactive elements. :where() keeps specificity at zero, so any
+   * component that sets its own transition (transition-transform, etc.) still wins.
+   */
+  :where(a, button, summary, label, input, select, textarea) {
+    transition-property: color, background-color, border-color, text-decoration-color, opacity, box-shadow;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /*
+   * Accordions (<details>): the panel slides open and closed. Uses ::details-content
+   * (Chrome, Edge, Safari 18.4+); older browsers simply open instantly.
+   */
+  @supports selector(::details-content) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--dur-base) var(--ease-out),
+        opacity var(--dur-base) var(--ease-out),
+        content-visibility var(--dur-base) allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  /* Phone menu (native popover): slides and fades in and out. */
+  [popover] {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      translate var(--dur-base) var(--ease-out),
+      overlay var(--dur-base) allow-discrete,
+      display var(--dur-base) allow-discrete;
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+  [popover]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+
+/*
+ * Hover zoom for photos inside a .group (product cards, category and Instagram tiles).
+ * The photo is GPU-ready from the start (will-change), so the zoom never pops or shimmers
+ * when it begins. Zooms on mouse hover and on keyboard focus, never on touch (no "stuck"
+ * zoom after a tap). Set --zoom on the element to change the amount.
+ */
+@utility hover-zoom {
+  transition:
+    scale var(--dur-slow) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    filter var(--dur-base) var(--ease-out);
+  will-change: scale;
+  backface-visibility: hidden;
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      :where(.group):hover & {
+        scale: var(--zoom, 1.05);
+      }
+    }
+    :where(.group):has(:focus-visible) & {
+      scale: var(--zoom, 1.05);
+    }
+  }
 }
 
 /*

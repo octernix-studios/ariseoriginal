@@ -46,7 +46,7 @@ export function LatestProducts({ products, categories }: LatestProductsProps) {
           </ul>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:mt-10 lg:grid-cols-4 lg:gap-y-5">
+        <ul key={active} className="mt-8 grid motion-safe:animate-fade-in grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:mt-10 lg:grid-cols-4 lg:gap-y-5">
           {visible.map((p) => (
             <li key={p.id}>
               <ProductCard product={p} />
