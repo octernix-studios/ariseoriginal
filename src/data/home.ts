@@ -42,8 +42,10 @@ export const stats = [
 ] as const;
 
 /** Category cards ("Shop by category"), in display order. */
-export const categoryCards: { category: Category; title: string; blurb: string; image: string }[] = [
-  { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put.", image: "/images/home/category-compression.jpg" },
+// Leave `image` out to show the dark "Launching soon" tile, as on product cards without photos.
+export const categoryCards: { category: Category; title: string; blurb: string; image?: string }[] = [
+  // No branded compression photo yet.
+  { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put." },
   // These reuse product photos. The card crops from the top and its text box covers the bottom
   // ~30%, so pick shots with the garment in the upper two-thirds.
   { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/products/zip-hoodie/grey/arise-zip-hoodie-grey-women-front.webp" },
@@ -102,10 +104,11 @@ export const whyArise = {
 
 export const community = {
   images: [
-    { src: "/images/home/community-1.jpg", alt: "Lacing up trainers on a gym bench in an ARISE tee" },
-    { src: "/images/home/community-2.jpg", alt: "Walking through the city in an ARISE sweatshirt and joggers" },
-    { src: "/images/home/community-3.jpg", alt: "Early-morning run in an ARISE hoodie" },
-    { src: "/images/home/community-4.jpg", alt: "Chalked hands gripping a barbell" },
-    { src: "/images/home/community-5.jpg", alt: "Flat lay of ARISE tees, shorts and sports bras" },
+    // Product photos, alternating men and women, none repeated from the category cards.
+    { src: "/products/classic-hoodie/black/arise-classic-hoodie-black-men-front.webp", alt: "Man swinging a medicine ball in a black ARISE pullover hoodie" },
+    { src: "/products/terry-joggers/grey/arise-terry-joggers-grey-women-front.webp", alt: "Woman doing footwork drills in grey ARISE terry joggers" },
+    { src: "/products/zip-hoodie/navy/arise-zip-hoodie-navy-men-front.webp", alt: "Man curling dumbbells in a navy ARISE zip hoodie" },
+    { src: "/products/waffle-henley/black/arise-waffle-henley-black-women-front.webp", alt: "Woman training on a cardio machine in a black ARISE waffle henley" },
+    { src: "/products/terry-joggers/black/arise-terry-joggers-black-men-front.webp", alt: "Man in a squat stance wearing black ARISE terry joggers" },
   ],
 };

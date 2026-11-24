@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ImagePlaceholder } from "@/components/product/ImagePlaceholder";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
@@ -20,7 +21,12 @@ export function CategoryGrid() {
             return (
               <li key={card.category} className="snap-start">
                 <Link href={`/shop?category=${card.category}`} className="skeleton group relative block aspect-[63/100] overflow-hidden [@media(hover:none)]:active:opacity-80">
-                  <Image src={card.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" className="hover-zoom object-cover object-top" />
+                  {card.image ? (
+                    <Image src={card.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" className="hover-zoom object-cover object-top" />
+                  ) : (
+                    // Bottom padding centres the wordmark in the area above the text box.
+                    <ImagePlaceholder name={card.title} className="pb-[50%]" />
+                  )}
                   <div className="absolute inset-x-1.5 bottom-1.5 bg-surface p-4 sm:p-5">
                     <h3 className="type-title">{card.title}</h3>
                     <p className="type-small mt-1 text-muted">{card.blurb}</p>
