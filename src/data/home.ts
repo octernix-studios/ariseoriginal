@@ -44,10 +44,11 @@ export const stats = [
 /** Category cards ("Shop by category"), in display order. */
 export const categoryCards: { category: Category; title: string; blurb: string; image: string }[] = [
   { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put.", image: "/images/home/category-compression.jpg" },
-  { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/images/home/category-hoodies.jpg" },
-  { category: "joggers", title: "Joggers", blurb: "280 GSM cotton terry, built to move.", image: "/images/home/category-joggers.jpg" },
-  // PLACEHOLDER image: the designer's crewneck crop until a henley photo exists.
-  { category: "tees", title: "Henleys", blurb: "Bio-washed cotton waffle knit.", image: "/images/home/category-sweatshirts.jpg" },
+  // These reuse product photos. The card crops from the top and its text box covers the bottom
+  // ~30%, so pick shots with the garment in the upper two-thirds.
+  { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/products/zip-hoodie/grey/arise-zip-hoodie-grey-women-front.webp" },
+  { category: "joggers", title: "Joggers", blurb: "280 GSM cotton terry, built to move.", image: "/products/terry-joggers/black/arise-terry-joggers-black-women-front.webp" },
+  { category: "tees", title: "Henleys", blurb: "Bio-washed cotton waffle knit.", image: "/products/waffle-henley/acid-wash-grey/arise-waffle-henley-acid-wash-grey-men-front.webp" },
 ];
 
 export const marquee = [
