@@ -92,7 +92,7 @@ Once the design is readable:
 4. ~~Homepage~~ (now live at `/`). The section components are in `components/home`, and the copy is in `src/data/home.ts`. Storefront pages live in the `src/app/(site)/` route group, which adds the header and footer. 
 5. ~~Routes~~ (done, except Gallery). `/shop`, `/shop/[slug]`, `/about`, `/contact`, `/faq`, then Services, Gallery, Testimonials, Pricing and the four policy pages. Add every route to `src/app/sitemap.ts`.
 6. ~~Cart and checkout~~ (done; behind the checkout switch, needs keys and env vars). cart state with sizes, colours and quantities, then the Razorpay routes under `src/app/api/razorpay/`.
-7. **SEO:** per-page metadata and Product JSON-LD are done; product OG images remain.
+7. ~~SEO~~ (done): per-page metadata, Product JSON-LD and product share cards (`shop/[slug]/opengraph-image.tsx`: first model photo + name, price, colours; prerendered at build, photo converted from WebP by `sharp`, text in Anybody TTFs from `src/assets/fonts/`).
 
 ## Razorpay and order recording
 
