@@ -9,7 +9,8 @@
  * photos in `public/products/<folder>/<colour>/`. Catalog order is display order.
  *
  * ⚠️ Real products from the client (Nov 2026), but prices, stock, descriptions and the
- * compression sleeve length are still to be confirmed. Photos exist for the two hoodies only.
+ * compression sleeve length are still to be confirmed. Model photos (men + women) exist for
+ * every product except the compression top.
  */
 
 /** Display order everywhere (filter tabs, shop filters). */
@@ -40,7 +41,7 @@ export const sizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export type Size = (typeof sizes)[number];
 
 export type ProductImage = {
-  /** Path under /public, e.g. "/products/zipper-hooded/black/hoodie-black-chain-front.webp". */
+  /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-men-front.webp". */
   src: string;
   /** Describe the photo for screen readers and SEO. */
   alt: string;
@@ -90,22 +91,19 @@ const sizesSXL: Size[] = ["S", "M", "L", "XL"];
 // PLACEHOLDER stock: checkout is off, so every size shows as available until real counts arrive.
 const stock = { S: 10, M: 10, L: 10, XL: 10 };
 
-/** The four angles shot for each colour, in gallery order: [file suffix, alt text]. */
-const angles = [
-  ["front", "front"],
-  ["back", "back"],
-  ["side-1", "side"],
-  ["side-2", "other side"],
-] as const;
+/** The four photos shot for each colour, in gallery order: men front/back, then women front/back. */
+const angles = (["men", "women"] as const).flatMap((model) =>
+  (["front", "back"] as const).map((view) => ({ model, view })),
+);
 
 /**
  * The 4 photos of one colour. Files follow one SEO-friendly pattern:
- * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<angle>.webp`.
+ * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<men|women>-<front|back>.webp`.
  */
 const shots = (slug: string, colour: string, alt: string): ProductImage[] =>
-  angles.map(([file, label]) => ({
-    src: `/products/${slug}/${colour}/arise-${slug}-${colour}-${file}.webp`,
-    alt: `${alt}, ${label} view`,
+  angles.map(({ model, view }) => ({
+    src: `/products/${slug}/${colour}/arise-${slug}-${colour}-${model}-${view}.webp`,
+    alt: `${alt}, worn by a ${model === "men" ? "male" : "female"} model, ${view} view`,
   }));
 
 export const products: Product[] = [
@@ -160,8 +158,8 @@ export const products: Product[] = [
     details: ["Cotton waffle knit, 240 GSM", "Silicone finish", "Bio-washed"],
     sizes: sizesSXL,
     colours: [
-      { name: "Black", hex: "#1a1a1a", stock, images: [] },
-      { name: "Acid Wash Grey", hex: "#7a7a76", stock, images: [] },
+      { name: "Black", hex: "#1a1a1a", stock, images: shots("waffle-henley", "black", "ARISE waffle henley in black") },
+      { name: "Acid Wash Grey", hex: "#7a7a76", stock, images: shots("waffle-henley", "acid-wash-grey", "ARISE waffle henley in acid wash grey") },
     ],
   },
   {
@@ -173,8 +171,8 @@ export const products: Product[] = [
     details: ["280 GSM cotton terry", "100% cotton"],
     sizes: sizesSXL,
     colours: [
-      { name: "Black", hex: "#1a1a1a", stock, images: [] },
-      { name: "Grey", hex: "#9a9a98", stock, images: [] },
+      { name: "Black", hex: "#1a1a1a", stock, images: shots("terry-joggers", "black", "ARISE terry joggers in black") },
+      { name: "Grey", hex: "#9a9a98", stock, images: shots("terry-joggers", "grey", "ARISE terry joggers in grey") },
     ],
   },
 ];
