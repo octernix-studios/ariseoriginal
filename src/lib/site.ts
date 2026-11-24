@@ -30,6 +30,7 @@ export const siteConfig = {
       /** Opens a DM thread with the brand in the Instagram app or web. */
       dmUrl: "https://ig.me/m/ariseoriginal",
     },
+    // Not linked anywhere yet: re-add to the footer in src/lib/navigation.ts once confirmed.
     tiktok: { url: "https://www.tiktok.com/@ariseoriginal" },
     youtube: { url: "https://www.youtube.com/@ariseoriginal" },
   },

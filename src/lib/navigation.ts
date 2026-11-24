@@ -42,8 +42,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       { label: "Services", href: "/services" },
       { label: "Pricing", href: "/pricing" },
       { label: "Instagram", href: siteConfig.social.instagram.url, external: true },
-      { label: "TikTok", href: siteConfig.social.tiktok.url, external: true },
-      { label: "YouTube", href: siteConfig.social.youtube.url, external: true },
+      // TikTok and YouTube hidden until the client confirms the accounts exist (URLs kept in site.ts).
     ],
   },
 ];
