@@ -35,7 +35,9 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
     title: product.name,
     description,
     alternates: { canonical: `/shop/${product.slug}` },
-    openGraph: { title: product.name, description, url: `/shop/${product.slug}`, images: getAllImages(product).slice(0, 4).map((i) => i.src) },
+    // The share image comes from ./opengraph-image.tsx.
+    openGraph: { title: product.name, description, url: `/shop/${product.slug}` },
+    twitter: { card: "summary_large_image", title: product.name, description },
   };
 }
 
