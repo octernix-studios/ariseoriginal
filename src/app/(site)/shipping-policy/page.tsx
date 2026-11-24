@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { PolicyContact, PolicyPage } from "@/components/ui/PolicyPage";
+import { formatPrice } from "@/data/products";
+import { siteConfig } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Shipping Policy",
+  description: "ARISE shipping charges, dispatch and delivery times across India.",
+  alternates: { canonical: "/shipping-policy" },
+};
+
+const { policy, contact } = siteConfig;
+
+export default function ShippingPolicyPage() {
+  return (
+    <PolicyPage title="Shipping policy" intro="Where we ship, what it costs and how long it takes.">
+      <h2>Where we ship</h2>
+      <p>We currently ship to addresses within India only.</p>
+
+      <h2>Shipping charges</h2>
+      <ul>
+        <li>Free shipping on orders of {formatPrice(siteConfig.freeShippingOver)} or more.</li>
+        <li>A flat fee of {formatPrice(siteConfig.shippingFee)} on orders below that.</li>
+      </ul>
+      <p>Any shipping charge is shown in your order summary before you pay.</p>
+
+      <h2>Dispatch and delivery times</h2>
+      <p>
+        Orders are packed and dispatched within {policy.dispatchDays} of payment. Delivery normally takes{" "}
+        {policy.deliveryDays} after dispatch, depending on your location. Remote areas may take longer. Orders placed on
+        Sundays or public holidays are dispatched on the next business day.
+      </p>
+
+      <h2>Tracking</h2>
+      <p>
+        Once your order ships, we send the courier name and tracking number to the email or phone number you gave at
+        checkout. If you haven&apos;t received them within {policy.dispatchDays}, email{" "}
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+      </p>
+
+      <h2>Delays and failed deliveries</h2>
+      <p>
+        Courier delays caused by weather, strikes or other events outside our control can happen. If a parcel is returned
+        to us because the address was wrong or nobody was available, we&apos;ll contact you to arrange re-delivery. A
+        second shipping charge may apply.
+      </p>
+
+      <h2>Damaged or missing parcels</h2>
+      <p>
+        If your parcel arrives damaged or tampered with, please photograph it and contact us within 48 hours of delivery.
+        We&apos;ll arrange a replacement or refund.
+      </p>
+
+      <PolicyContact />
+    </PolicyPage>
+  );
+}

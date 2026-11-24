@@ -6,11 +6,53 @@ export const siteConfig = {
   name: "ARISE",
   tagline: "Set Your Own Standard.",
   description:
-    "ARISE — premium gym compression wear, hoodies, joggers and tees, built for those who set their own standard. Launching soon in India.",
+    "ARISE: premium gym compression wear, hoodies, joggers and tees, made in premium fabric at honest prices. Shop online across India.",
   // Override per environment with NEXT_PUBLIC_SITE_URL (e.g. preview URLs).
   // Production serves on www (the apex domain redirects there).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
   locale: "en_IN",
   // Search-engine indexing. Keep false until launch; set true to let Google index the site.
   indexable: false,
+  /**
+   * Online checkout (cart + Razorpay). Off until the client's Razorpay account is live:
+   * products then show a "Coming soon" badge and button instead of the bag.
+   * Turn on per environment with NEXT_PUBLIC_CHECKOUT_ENABLED=true.
+   */
+  checkoutEnabled: process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === "true",
+  // PLACEHOLDER: confirm the free-shipping threshold and the flat fee below it (₹, GST inclusive).
+  freeShippingOver: 1999,
+  shippingFee: 99,
+  // PLACEHOLDER: only the Instagram handle appears in the design; confirm all three.
+  social: {
+    instagram: {
+      handle: "@ariseoriginal",
+      url: "https://www.instagram.com/ariseoriginal",
+      /** Opens a DM thread with the brand in the Instagram app or web. */
+      dmUrl: "https://ig.me/m/ariseoriginal",
+    },
+    tiktok: { url: "https://www.tiktok.com/@ariseoriginal" },
+    youtube: { url: "https://www.youtube.com/@ariseoriginal" },
+  },
+  /**
+   * Contact and business details. Razorpay requires visible contact details, a registered
+   * business name and an address on the policy pages before it activates payments.
+   */
+  contact: {
+    email: "ariseoriginal.business@gmail.com",
+    phone: "+91 75368 71521",
+    // PLACEHOLDER hours: confirm with the client.
+    hours: "Mon–Sat, 10am–6pm IST",
+    legalName: "ARISE (proprietor: Aryan Malik)",
+    /** Hidden everywhere while null. Set it once the client confirms the business address. */
+    address: null as string | null,
+    /** City whose courts have jurisdiction in the Terms. */
+    jurisdiction: "New Delhi",
+  },
+  /** Policy numbers shown on the policy, FAQ and product pages. PLACEHOLDER: confirm with the client. */
+  policy: {
+    returnDays: 7,
+    dispatchDays: "1–2 business days",
+    deliveryDays: "3–7 business days",
+    lastUpdated: "24 November 2026",
+  },
 } as const;
