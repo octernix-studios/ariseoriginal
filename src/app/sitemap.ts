@@ -10,6 +10,7 @@ const pages: { path: string; priority: number; changeFrequency: "daily" | "weekl
   { path: "", priority: 1, changeFrequency: "weekly" },
   { path: "/shop", priority: 0.9, changeFrequency: "daily" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/gallery", priority: 0.6, changeFrequency: "monthly" },
   { path: "/services", priority: 0.5, changeFrequency: "monthly" },
   { path: "/pricing", priority: 0.5, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.5, changeFrequency: "monthly" },

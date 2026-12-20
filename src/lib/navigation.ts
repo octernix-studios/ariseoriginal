@@ -7,8 +7,8 @@ export const mainNav: NavLink[] = [
   { label: "Shop", href: "/shop" },
   { label: "Categories", href: "/#categories" },
   { label: "Why ARISE", href: "/about" },
-  // No gallery page yet (not enough photos), so this points at the homepage Instagram section.
-  { label: "Community", href: "/#community" },
+  // Label from the Figma header; it opens the Gallery page.
+  { label: "Community", href: "/gallery" },
 ];
 
 export const footerNav: { title: string; links: NavLink[] }[] = [
@@ -39,6 +39,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Our story", href: "/about" },
       { label: "Our fabric", href: "/about#fabric" },
+      { label: "Gallery", href: "/gallery" },
       { label: "Services", href: "/services" },
       { label: "Pricing", href: "/pricing" },
       { label: "Instagram", href: siteConfig.social.instagram.url, external: true },

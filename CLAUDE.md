@@ -40,7 +40,7 @@ A custom storefront for **ARISE**, a premium gym-wear brand in India (compressio
 
 ## Current state
 
-- **Launch build (Nov 2026):** the homepage now lives at `/` (the coming-soon page is gone). Built: `/shop` (category filter via `?category=`), `/shop/[slug]` (Product JSON-LD), `/cart`, `/checkout/success`, About, Contact, FAQ, Services, Pricing, Testimonials and the four policy pages. Gallery was skipped (not enough photos); the "Community" nav link points to `/#community`. All copy on these pages is placeholder for the client to approve.
+- **Launch build (Nov 2026):** the homepage now lives at `/` (the coming-soon page is gone). Built: `/shop` (category filter via `?category=`), `/shop/[slug]` (Product JSON-LD), `/cart`, `/checkout/success`, About, Contact, FAQ, Services, Pricing, Testimonials and the four policy pages. `/gallery` shows the front-view model photos of every colour, each linking to its product; the header's "Community" link (Figma label) opens it. All copy on these pages is placeholder for the client to approve.
 - **Checkout switch:** `checkoutEnabled` in `src/lib/site.ts` (env `NEXT_PUBLIC_CHECKOUT_ENABLED=true`). Off at launch: every product shows a "Coming soon" badge (cards and product page) and a disabled "Coming soon" button, the header bag is hidden and `create-order` refuses. The cart (`src/lib/cart.ts`) and Razorpay routes are fully built behind it.
 - **Testimonials are placeholders**, so `/testimonials` is noindexed and kept out of menus and the sitemap until real quotes arrive.
 - **Noindexed until launch.** `indexable: false` in `src/lib/site.ts` is the single switch. Don't flip it until the user says so.
@@ -90,7 +90,7 @@ Once the design is readable:
 2. ~~Product data model~~ (done; placeholder data only, see above).
 3. ~~Basic UI components~~ (done for the homepage). `components/ui` has Container, Button/ButtonLink, Icon, Badge, SectionHeader and Logo. `components/product` has ProductCard, Price and ProductRail. `components/layout` has SiteHeader, MobileMenu, SiteFooter and NewsletterForm. Input and SizeSelector come with the product page and cart.
 4. ~~Homepage~~ (now live at `/`). The section components are in `components/home`, and the copy is in `src/data/home.ts`. Storefront pages live in the `src/app/(site)/` route group, which adds the header and footer. 
-5. ~~Routes~~ (done, except Gallery). `/shop`, `/shop/[slug]`, `/about`, `/contact`, `/faq`, then Services, Gallery, Testimonials, Pricing and the four policy pages. Add every route to `src/app/sitemap.ts`.
+5. ~~Routes~~ (done). `/shop`, `/shop/[slug]`, `/about`, `/contact`, `/faq`, then Services, Gallery, Testimonials, Pricing and the four policy pages. Add every route to `src/app/sitemap.ts`.
 6. ~~Cart and checkout~~ (done; behind the checkout switch, needs keys and env vars). cart state with sizes, colours and quantities, then the Razorpay routes under `src/app/api/razorpay/`.
 7. ~~SEO~~ (done): per-page metadata, Product JSON-LD and product share cards (`shop/[slug]/opengraph-image.tsx`: first model photo + name, price, colours; prerendered at build, photo converted from WebP by `sharp`, text in Anybody TTFs from `src/assets/fonts/`).
 
