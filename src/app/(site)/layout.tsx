@@ -5,7 +5,7 @@ import { Splash } from "@/components/layout/Splash";
 
 /**
  * Storefront shell (header + footer) for every page in the (site) group.
- * Every storefront page, including the homepage at "/", lives in this group.
+ * Every storefront page, including the homepage at "/", lives in this group. 
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
