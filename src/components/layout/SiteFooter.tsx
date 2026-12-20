@@ -46,7 +46,7 @@ export function SiteFooter() {
         {/* Legal bar */}
         <div className="type-ui mt-14 flex flex-col gap-4 border-t border-inverse-line py-8 text-inverse-subtle sm:flex-row sm:items-center sm:justify-between lg:mt-[4.25rem]">
           {/* Static year: pages are prerendered, so a runtime date would only reflect the build. */}
-          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
+          <p>© 2026 {siteConfig.searchName}. All rights reserved.</p>
           <ul className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {legalNav.map((link, i) => (
               <li key={link.label} className="flex items-center gap-3">

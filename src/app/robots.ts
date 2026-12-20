@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 
-// Crawling stays allowed even while the site is noindexed: search engines must be able
-// to fetch the page to see its noindex tag. Blocking it here could leave the bare URL
-// listed in search results.
+// Pages stay crawlable even when noindexed: search engines must fetch a page to see its noindex
+// tag (the cart, checkout and testimonials pages rely on this). Only the API is blocked.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
     sitemap: siteConfig.indexable ? `${siteConfig.url}/sitemap.xml` : undefined,
   };
 }

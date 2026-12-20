@@ -23,24 +23,28 @@ const onest = Onest({
   display: "swap",
 });
 
-const title = `${siteConfig.name} — Premium Gym Wear, India`;
+const title = `${siteConfig.searchName}: Premium Gym Wear in India`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: title,
-    template: `%s | ${siteConfig.name}`,
+    template: `%s | ${siteConfig.searchName}`,
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [
+    "ARISE Original",
     "ARISE",
+    "ARISE gym wear",
     "gym wear India",
     "compression wear",
     "gym hoodies",
     "joggers",
     "gym t-shirts",
     "activewear",
+    "gym wear for men",
+    "gym wear for women",
   ],
   alternates: {
     canonical: "/",
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: siteConfig.name,
+    siteName: siteConfig.searchName,
     title,
     description: siteConfig.description,
     locale: siteConfig.locale,
@@ -61,7 +65,12 @@ export const metadata: Metadata = {
   robots: {
     index: siteConfig.indexable,
     follow: siteConfig.indexable,
+    // Let Google show large image previews and full snippets.
+    googleBot: { index: siteConfig.indexable, follow: siteConfig.indexable, "max-image-preview": "large", "max-snippet": -1 },
   },
+  // Google Search Console "HTML tag" verification. Set GOOGLE_SITE_VERIFICATION in Vercel to the
+  // content="…" value Search Console gives, then redeploy. Unset: no tag.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = {

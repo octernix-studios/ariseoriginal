@@ -4,14 +4,21 @@
  */
 export const siteConfig = {
   name: "ARISE",
+  /**
+   * The name used in search results (titles, structured data). People search for "ARISE Original"
+   * (the domain), and plain "arise" is a common word, so search titles always carry the full name.
+   */
+  searchName: "ARISE Original",
   tagline: "Set Your Own Standard.",
   description:
-    "ARISE: premium gym compression wear, hoodies, joggers and tees, made in premium fabric at honest prices. Shop online across India.",
+    "ARISE Original: premium gym wear for men and women in India. Compression tops, hoodies, joggers and henleys in premium fabric at honest prices.",
   // Override per environment with NEXT_PUBLIC_SITE_URL (e.g. preview URLs).
   // Production serves on www (the apex domain redirects there).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
   locale: "en_IN",
-  // Search-engine indexing. Keep false until launch; set true to let Google index the site.
+  // Search-engine indexing. Kept false until the client provides real reviews and the business
+  // address; true lets Google index the site. false puts noindex on every page and drops the
+  // sitemap from robots.txt.
   indexable: false,
   /**
    * Online checkout (cart + Razorpay). Off until the client's Razorpay account is live:

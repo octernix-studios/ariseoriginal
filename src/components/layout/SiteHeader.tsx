@@ -19,14 +19,34 @@ export function SiteHeader() {
         <div>
           <MobileMenu />
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="type-ui flex gap-8">
-              {mainNav.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="hover:text-muted">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+            <ul className="type-ui flex items-center gap-8">
+              {mainNav.map((link) =>
+                link.children ? (
+                  // Full header height, so the panel opens right at the header's bottom line and the
+                  // pointer never leaves the item on the way down. Opens on hover and on keyboard focus.
+                  <li key={link.href} className="group relative flex h-[4.25rem] items-center">
+                    <Link href={link.href} className="flex items-center gap-1 hover:text-muted">
+                      {link.label}
+                      <Icon name="chevronDown" className="size-4 transition-transform duration-(--dur-fast) group-hover:rotate-180 group-focus-within:rotate-180" />
+                    </Link>
+                    <ul className="invisible absolute top-full left-0 -mt-px min-w-48 translate-y-1 border border-line-header bg-background py-2 opacity-0 transition duration-(--dur-fast) ease-(--ease-out) group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                      {link.children.map((child) => (
+                        <li key={child.href + child.label}>
+                          <Link href={child.href} className="block px-5 py-2.5 hover:bg-surface">
+                            {child.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li key={link.href}>
+                    <Link href={link.href} className="hover:text-muted">
+                      {link.label}
+                    </Link>
+                  </li>
+                ),
+              )}
             </ul>
           </nav>
         </div>

@@ -49,6 +49,17 @@ export function MobileMenu() {
                 <Link href={link.href} className="type-heading">
                   {link.label}
                 </Link>
+                {link.children && (
+                  <ul className="mt-3 space-y-2 border-l border-line pl-4">
+                    {link.children.map((child) => (
+                      <li key={child.href + child.label}>
+                        <Link href={child.href} className="type-ui text-muted">
+                          {child.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

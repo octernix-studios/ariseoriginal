@@ -8,6 +8,7 @@ import { ProductRail } from "@/components/product/ProductRail";
 import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/Icon";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import {
   categoryLabels,
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   const product = getProductBySlug((await params).slug);
   if (!product) return {};
   const price = hasPrice(product) ? formatPrice(product.price) : "Launching soon";
-  const description = `${product.name} by ARISE. ${price}, in ${product.colours.length} ${product.colours.length === 1 ? "colour" : "colours"}. Premium gym wear shipped across India.`;
+  const description = `${product.name} by ${siteConfig.searchName}. ${price}, in ${product.colours.length} ${product.colours.length === 1 ? "colour" : "colours"}. Premium gym wear shipped across India.`;
   return {
     title: product.name,
     description,
@@ -78,7 +79,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
 
       <Container className="pt-4 pb-14 lg:pt-8 lg:pb-20">
         <nav aria-label="Breadcrumb" className="type-caption text-muted">

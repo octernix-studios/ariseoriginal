@@ -40,11 +40,16 @@ export const sizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
 export type Size = (typeof sizes)[number];
 
+/** Who wears the garment in a model photo. Drives the For him / For her pages. */
+export type Model = "men" | "women";
+
 export type ProductImage = {
   /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-men-front.webp". */
   src: string;
   /** Describe the photo for screen readers and SEO. */
   alt: string;
+  model?: Model;
+  view?: "front" | "back";
 };
 
 export type ProductColour = {
@@ -104,6 +109,8 @@ const shots = (slug: string, colour: string, alt: string): ProductImage[] =>
   angles.map(({ model, view }) => ({
     src: `/products/${slug}/${colour}/arise-${slug}-${colour}-${model}-${view}.webp`,
     alt: `${alt}, worn by a ${model === "men" ? "male" : "female"} model, ${view} view`,
+    model,
+    view,
   }));
 
 export const products: Product[] = [
@@ -227,6 +234,26 @@ export function getImages(product: Product, colourName?: string): ProductImage[]
   const chosen = colourName ? getColour(product, colourName)?.images : undefined;
   return chosen?.length ? chosen : (product.colours.find((c) => c.images.length > 0)?.images ?? []);
 }
+
+/** Card photos (main + hover) on one model, falling back to any photos when that model has none. */
+export function getModelImages(product: Product, model?: Model): ProductImage[] {
+  const images = getImages(product);
+  const onModel = model ? images.filter((i) => i.model === model) : [];
+  return onModel.length ? onModel : images;
+}
+
+/**
+ * Front-view photos of every colour, optionally on one model only, with where each one links.
+ * Used by the Gallery and the For him / For her pages. Products without photos are skipped.
+ */
+export const getLookbook = (model?: Model) =>
+  products.flatMap((p) =>
+    p.colours.flatMap((c) =>
+      c.images
+        .filter((img) => img.view === "front" && (!model || img.model === model))
+        .map((img) => ({ ...img, href: `/shop/${p.slug}`, caption: `${p.name} · ${c.name}` })),
+    ),
+  );
 
 /** Every photo of the product, all colours (for SEO). */
 export const getAllImages = (p: Product) => p.colours.flatMap((c) => c.images);
