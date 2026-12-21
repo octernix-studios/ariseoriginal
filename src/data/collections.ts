@@ -33,7 +33,7 @@ export const collections: Record<Model, Collection> = {
     lookbookTitle: "Styled on him",
     seoTitle: "Gym Wear for Men",
     description:
-      "Shop ARISE Original gym wear for men: zip and pullover hoodies, waffle henleys, cotton terry joggers and compression tops. Premium fabric, honest prices, shipped across India.",
+      "Shop ARISE Original gym wear for men: zip and pullover hoodies, waffle henleys, cotton terry joggers and compression tops. Premium fabric, honest prices, shipped worldwide.",
     cta: "Shop the full edit for him",
   },
   women: {
@@ -45,7 +45,7 @@ export const collections: Record<Model, Collection> = {
     lookbookTitle: "Styled on her",
     seoTitle: "Gym Wear for Women",
     description:
-      "Shop ARISE Original gym wear for women: zip and pullover hoodies, waffle henleys, cotton terry joggers and compression tops. Premium fabric, honest prices, shipped across India.",
+      "Shop ARISE Original gym wear for women: zip and pullover hoodies, waffle henleys, cotton terry joggers and compression tops. Premium fabric, honest prices, shipped worldwide.",
     cta: "Shop the full edit for her",
   },
 };

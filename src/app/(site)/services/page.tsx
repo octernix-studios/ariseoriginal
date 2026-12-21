@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Free shipping across India, easy exchanges, secure payments and fit help from the ARISE team.",
+  description: "Worldwide shipping, free across India over a minimum order, easy exchanges, secure payments and fit help from the ARISE team.",
   alternates: { canonical: "/services" },
 };
 
@@ -19,8 +19,8 @@ const { policy } = siteConfig;
 const services: { icon: IconName; title: string; body: string; href: string; cta: string }[] = [
   {
     icon: "truck",
-    title: "Shipping across India",
-    body: `Free on orders over ${formatPrice(siteConfig.freeShippingOver)}. Dispatched in ${policy.dispatchDays}, delivered in ${policy.deliveryDays}.`,
+    title: "Shipping worldwide",
+    body: `Free across India on orders over ${formatPrice(siteConfig.freeShippingOver)}, dispatched in ${policy.dispatchDays}. Outside India? Message us for a shipping quote.`,
     href: "/shipping-policy",
     cta: "Shipping policy",
   },

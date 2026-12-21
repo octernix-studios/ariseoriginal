@@ -48,7 +48,7 @@ export default function ContactPage() {
         <div className="mt-12 grid gap-10 border-t border-line pt-12 md:grid-cols-2">
           <section aria-labelledby="hours-title">
             <h2 id="hours-title" className="type-eyebrow text-muted">Support hours</h2>
-            <p className="type-body mt-3">{contact.hours}. We reply within one business day.</p>
+            <p className="type-body mt-3">{contact.hours}. Message or email us any time and we&apos;ll get back to you within 24 hours.</p>
           </section>
           <section aria-labelledby="business-title">
             <h2 id="business-title" className="type-eyebrow text-muted">Business details</h2>

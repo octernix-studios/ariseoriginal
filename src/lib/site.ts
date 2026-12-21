@@ -11,7 +11,7 @@ export const siteConfig = {
   searchName: "ARISE Original",
   tagline: "Set Your Own Standard.",
   description:
-    "ARISE Original: premium gym wear for men and women in India. Compression tops, hoodies, joggers and henleys in premium fabric at honest prices.",
+    "ARISE Original: premium gym wear for men and women, made in India and shipped worldwide. Compression tops, hoodies, joggers and henleys in premium fabric at honest prices.",
   // Override per environment with NEXT_PUBLIC_SITE_URL (e.g. preview URLs).
   // Production serves on www (the apex domain redirects there).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
@@ -27,6 +27,7 @@ export const siteConfig = {
    */
   checkoutEnabled: process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === "true",
   // PLACEHOLDER: confirm the free-shipping threshold and the flat fee below it (₹, GST inclusive).
+  // Both apply within India. International orders are taken by message for now (checkout is India-only).
   freeShippingOver: 1999,
   shippingFee: 99,
   // PLACEHOLDER: only the Instagram handle appears in the design; confirm all three.
@@ -48,9 +49,9 @@ export const siteConfig = {
   contact: {
     email: "ariseoriginal.business@gmail.com",
     phone: "+91 75368 71521",
-    // PLACEHOLDER hours: confirm with the client.
-    hours: "Mon–Sat, 10am–6pm IST",
-    legalName: "ARISE (proprietor: Aryan Malik)",
+    hours: "24/7",
+    /** Must match the business name on the client's Razorpay KYC. */
+    legalName: "ariseoriginal",
     /** Hidden everywhere while null. Set it once the client confirms the business address. */
     address: null as string | null,
     /** City whose courts have jurisdiction in the Terms. */

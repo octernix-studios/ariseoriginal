@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   const product = getProductBySlug((await params).slug);
   if (!product) return {};
   const price = hasPrice(product) ? formatPrice(product.price) : "Launching soon";
-  const description = `${product.name} by ${siteConfig.searchName}. ${price}, in ${product.colours.length} ${product.colours.length === 1 ? "colour" : "colours"}. Premium gym wear shipped across India.`;
+  const description = `${product.name} by ${siteConfig.searchName}. ${price}, in ${product.colours.length} ${product.colours.length === 1 ? "colour" : "colours"}. Premium gym wear shipped worldwide.`;
   return {
     title: product.name,
     description,
@@ -114,7 +114,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
               <ul className="type-small mt-8 space-y-3 border-t border-line pt-6 text-muted">
                 <li className="flex gap-3">
                   <Icon name="truck" />
-                  Free shipping across India on orders over {formatPrice(freeShippingOver)}. Ships in {policy.dispatchDays}.
+                  Ships worldwide. Free across India on orders over {formatPrice(freeShippingOver)}; ships in {policy.dispatchDays}.
                 </li>
                 <li className="flex gap-3">
                   <Icon name="calendar" />

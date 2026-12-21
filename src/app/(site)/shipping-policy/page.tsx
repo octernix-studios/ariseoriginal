@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Shipping Policy",
-  description: "ARISE shipping charges, dispatch and delivery times across India.",
+  description: "ARISE ships worldwide. Shipping charges, dispatch and delivery times in India and abroad.",
   alternates: { canonical: "/shipping-policy" },
 };
 
@@ -15,19 +15,36 @@ export default function ShippingPolicyPage() {
   return (
     <PolicyPage title="Shipping policy" intro="Where we ship, what it costs and how long it takes.">
       <h2>Where we ship</h2>
-      <p>We currently ship to addresses within India only.</p>
+      <p>We ship worldwide.</p>
+      <ul>
+        <li>
+          <strong>Within India:</strong> order online and pay at checkout.
+        </li>
+        <li>
+          <strong>Outside India:</strong> email <a href={`mailto:${contact.email}`}>{contact.email}</a> or DM us on
+          Instagram with the items, sizes and your address. We&apos;ll confirm the shipping cost and delivery time for your
+          country before you pay.
+        </li>
+      </ul>
 
-      <h2>Shipping charges</h2>
+      <h2>Shipping charges in India</h2>
       <ul>
         <li>Free shipping on orders of {formatPrice(siteConfig.freeShippingOver)} or more.</li>
         <li>A flat fee of {formatPrice(siteConfig.shippingFee)} on orders below that.</li>
       </ul>
       <p>Any shipping charge is shown in your order summary before you pay.</p>
 
+      <h2>International shipping charges</h2>
+      <p>
+        International shipping is quoted per order, based on the destination and parcel weight. Any customs duties or
+        import taxes charged by your country are paid by the recipient.
+      </p>
+
       <h2>Dispatch and delivery times</h2>
       <p>
-        Orders are packed and dispatched within {policy.dispatchDays} of payment. Delivery normally takes{" "}
-        {policy.deliveryDays} after dispatch, depending on your location. Remote areas may take longer. Orders placed on
+        Orders are packed and dispatched within {policy.dispatchDays} of payment. Delivery within India normally takes{" "}
+        {policy.deliveryDays} after dispatch, depending on your location; we confirm international delivery times with
+        your quote. Remote areas may take longer. Orders placed on
         Sundays or public holidays are dispatched on the next business day.
       </p>
 

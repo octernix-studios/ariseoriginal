@@ -60,6 +60,7 @@ export default function PricingPage() {
               <li>Free shipping across India on orders over <strong>{formatPrice(siteConfig.freeShippingOver)}</strong>.</li>
               <li>A flat <strong>{formatPrice(siteConfig.shippingFee)}</strong> on smaller orders, shown before you pay.</li>
               <li>Dispatched in {siteConfig.policy.dispatchDays}.</li>
+              <li>Shipping outside India is quoted per order: message us with your address.</li>
             </ul>
           </Prose>
           <Prose>

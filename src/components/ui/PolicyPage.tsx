@@ -38,7 +38,7 @@ export function PolicyContact() {
         )}
         Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
         <br />
-        Phone: {contact.phone} ({contact.hours})
+        Phone: {contact.phone} (support {contact.hours})
       </p>
     </>
   );

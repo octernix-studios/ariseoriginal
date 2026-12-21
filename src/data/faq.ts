@@ -37,6 +37,10 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
         a: `Shipping is free across India on orders over ${formatPrice(siteConfig.freeShippingOver)}. Below that, it's a flat ${formatPrice(siteConfig.shippingFee)}.`,
       },
       {
+        q: "Do you ship outside India?",
+        a: `Yes, we ship worldwide. Online checkout is for Indian addresses for now, so for international orders email ${contact.email} or DM us on Instagram (${social.instagram.handle}) with the items, sizes and your address. We'll quote shipping for your country before you pay. Customs duties, if any, are paid by the recipient.`,
+      },
+      {
         q: "How long will my order take?",
         a: `We dispatch in ${policy.dispatchDays}. Delivery usually takes ${policy.deliveryDays} after dispatch, depending on your PIN code.`,
       },
@@ -68,7 +72,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
       },
       {
         q: "Is there a size chart?",
-        a: `A full size chart in centimetres is coming soon. Until then, DM us your height, weight and usual size on Instagram (${social.instagram.handle}) and we'll recommend one.`,
+        a: `Yes. Open "Size chart" on the shop page for measurements in centimetres. Still unsure? DM us your height, weight and usual size on Instagram (${social.instagram.handle}) and we'll recommend one.`,
       },
       { q: "How do I wash it?", a: "Wash cold, inside out, and skip the tumble dryer to keep the fit and colour. Check the care label on each piece." },
     ],

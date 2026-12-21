@@ -8,9 +8,9 @@
  * To add a product: copy an entry, give it a unique `id` and `slug`, and put its
  * photos in `public/products/<folder>/<colour>/`. Catalog order is display order.
  *
- * ⚠️ Real products from the client (Nov 2026), but prices, stock, descriptions and the
- * compression sleeve length are still to be confirmed. Model photos (men + women) exist for
- * every product except the compression top.
+ * Real products, prices, sizes and colours from the client (Dec 2026). Still to confirm: stock,
+ * descriptions and hoodie fabric. Model photos (men + women) exist for every product except the
+ * two compression tops.
  */
 
 /** Display order everywhere (filter tabs, shop filters). */
@@ -39,6 +39,19 @@ export type ProductTag = "new" | "bestseller";
 export const sizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
 export type Size = (typeof sizes)[number];
+
+/** What a product is worn for. Drives the "Shop by occasion" filter on /shop. */
+export const occasions = ["training", "running", "everyday", "layering"] as const;
+
+export type Occasion = (typeof occasions)[number];
+
+// ⚠️ PLACEHOLDER: occasion names and which product fits which are ours; the client should confirm.
+export const occasionLabels: Record<Occasion, string> = {
+  training: "Gym & training",
+  running: "Running & cardio",
+  everyday: "Rest day & everyday",
+  layering: "Layering",
+};
 
 /** Who wears the garment in a model photo. Drives the For him / For her pages. */
 export type Model = "men" | "women";
@@ -86,15 +99,17 @@ export type Product = {
   description: string;
   /** Fabric and construction points, listed on the product page. */
   details?: string[];
+  /** What it's worn for, in display order (at least one). */
+  occasions: Occasion[];
   /** Sizes offered for this product, in display order. */
   sizes: Size[];
   colours: ProductColour[];
 };
 
-const sizesSXL: Size[] = ["S", "M", "L", "XL"];
+const sizesSL: Size[] = ["S", "M", "L"];
 
 // PLACEHOLDER stock: checkout is off, so every size shows as available until real counts arrive.
-const stock = { S: 10, M: 10, L: 10, XL: 10 };
+const stock = { S: 10, M: 10, L: 10 };
 
 /** The four photos shot for each colour, in gallery order: men front/back, then women front/back. */
 const angles = (["men", "women"] as const).flatMap((model) =>
@@ -119,13 +134,14 @@ export const products: Product[] = [
     slug: "zip-hoodie",
     name: "Zip Hoodie",
     category: "hoodies",
+    price: 1399,
     tags: ["new"],
+    occasions: ["everyday", "layering"],
     description: "A full-zip hoodie with a relaxed fit, front pockets and the ARISE sun mark. Fabric details coming soon.",
-    sizes: sizesSXL,
+    sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("zip-hoodie", "black", "ARISE full-zip hoodie in black") },
       { name: "Grey", hex: "#cfcdc8", stock, images: shots("zip-hoodie", "grey", "ARISE full-zip hoodie in heather grey") },
-      { name: "Navy", hex: "#1f2a44", stock, images: shots("zip-hoodie", "navy", "ARISE full-zip hoodie in navy blue") },
     ],
   },
   {
@@ -133,27 +149,44 @@ export const products: Product[] = [
     slug: "classic-hoodie",
     name: "Classic Hoodie",
     category: "hoodies",
+    price: 1299,
     tags: ["new"],
+    occasions: ["everyday", "layering"],
     description: "A pullover hoodie with a relaxed fit, kangaroo pocket and the ARISE sun mark. Fabric details coming soon.",
-    sizes: sizesSXL,
+    sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("classic-hoodie", "black", "ARISE pullover hoodie in black") },
-      { name: "Grey", hex: "#cfcdc8", stock, images: shots("classic-hoodie", "grey", "ARISE pullover hoodie in heather grey") },
     ],
   },
+  // The old single "compression-top" page redirects to the compression category (next.config.ts).
   {
-    // PLACEHOLDER name: the client still has to confirm short or long sleeve.
-    id: "compression-top",
-    slug: "compression-top",
-    name: "Compression Top",
+    id: "compression-half-sleeve",
+    slug: "compression-half-sleeve",
+    name: "Compression Half Sleeve",
     category: "compression",
-    description: "A second-skin compression top in a breathable nylon-spandex mesh that moves with every rep.",
+    price: 799,
+    occasions: ["training", "running"],
+    description: "A half-sleeve, second-skin compression top in a breathable nylon-spandex mesh that moves with every rep.",
     details: ["N1 mesh fabric", "77% nylon, 23% spandex", "Flat-seam stitching"],
-    sizes: sizesSXL,
+    sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: [] },
       { name: "White", hex: "#f4f4f2", stock, images: [] },
-      { name: "Navy", hex: "#1f2a44", stock, images: [] },
+    ],
+  },
+  {
+    id: "compression-full-sleeve",
+    slug: "compression-full-sleeve",
+    name: "Compression Full Sleeve",
+    category: "compression",
+    price: 899,
+    occasions: ["training", "running", "layering"],
+    description: "A full-sleeve, second-skin compression top in a breathable nylon-spandex mesh that moves with every rep.",
+    details: ["N1 mesh fabric", "77% nylon, 23% spandex", "Flat-seam stitching"],
+    sizes: sizesSL,
+    colours: [
+      { name: "Black", hex: "#1a1a1a", stock, images: [] },
+      { name: "White", hex: "#f4f4f2", stock, images: [] },
     ],
   },
   {
@@ -161,9 +194,11 @@ export const products: Product[] = [
     slug: "waffle-henley",
     name: "Waffle Henley",
     category: "tees",
+    price: 899,
+    occasions: ["training", "everyday"],
     description: "A textured cotton waffle henley, bio-washed for a soft feel from the first wear.",
     details: ["Cotton waffle knit, 240 GSM", "Silicone finish", "Bio-washed"],
-    sizes: sizesSXL,
+    sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("waffle-henley", "black", "ARISE waffle henley in black") },
       { name: "Acid Wash Grey", hex: "#7a7a76", stock, images: shots("waffle-henley", "acid-wash-grey", "ARISE waffle henley in acid wash grey") },
@@ -174,9 +209,11 @@ export const products: Product[] = [
     slug: "terry-joggers",
     name: "Terry Joggers",
     category: "joggers",
+    price: 899,
+    occasions: ["training", "everyday"],
     description: "Heavyweight cotton terry joggers for training days and rest days.",
     details: ["280 GSM cotton terry", "100% cotton"],
-    sizes: sizesSXL,
+    sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("terry-joggers", "black", "ARISE terry joggers in black") },
       { name: "Grey", hex: "#9a9a98", stock, images: shots("terry-joggers", "grey", "ARISE terry joggers in grey") },
@@ -212,6 +249,25 @@ export function getStock(product: Product, colourName: string, size: Size): numb
 
 export function isInStock(product: Product): boolean {
   return product.colours.some((c) => product.sizes.some((s) => (c.stock[s] ?? 0) > 0));
+}
+
+/**
+ * Stock status for the /shop "Availability" filter. "launching-soon" = no photos or price yet.
+ * Separate from the checkout switch: while checkout is off every card still says "Coming soon".
+ */
+export const availabilities = ["in-stock", "sold-out", "launching-soon"] as const;
+
+export type Availability = (typeof availabilities)[number];
+
+export const availabilityLabels: Record<Availability, string> = {
+  "in-stock": "In stock",
+  "sold-out": "Sold out",
+  "launching-soon": "Launching soon",
+};
+
+export function getAvailability(p: Product): Availability {
+  if (!hasPrice(p) || getImages(p).length === 0) return "launching-soon";
+  return isInStock(p) ? "in-stock" : "sold-out";
 }
 
 /** Products without a price yet show "Price launching soon" and can't be added to the bag. */
@@ -314,6 +370,7 @@ function validateCatalog(list: Product[]): void {
         throw new Error(`${where}: claimedPercent must be a whole number from 0 to 100`);
       }
     }
+    if (p.occasions.length === 0) throw new Error(`${where}: needs at least one occasion`);
     if (p.sizes.length === 0) throw new Error(`${where}: needs at least one size`);
     if (p.colours.length === 0) throw new Error(`${where}: needs at least one colour`);
 

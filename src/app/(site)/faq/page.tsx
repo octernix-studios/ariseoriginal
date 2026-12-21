@@ -47,7 +47,7 @@ export default function FaqPage() {
 
             <div className="bg-surface p-6 sm:p-8">
               <p className="type-feature">Still need help?</p>
-              <p className="type-body mt-2 text-muted">We reply within one business day.</p>
+              <p className="type-body mt-2 text-muted">We reply within 24 hours, 7 days a week.</p>
               <ButtonLink href="/contact" className="mt-6">Contact us</ButtonLink>
             </div>
           </div>
