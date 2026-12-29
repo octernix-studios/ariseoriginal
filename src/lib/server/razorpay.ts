@@ -6,6 +6,7 @@ import { requireEnv } from "./env";
  * Docs: https://razorpay.com/docs/api/orders/ and /docs/payments/server-integration/
  */
 const API = "https://api.razorpay.com/v1";
+const TIMEOUT_MS = 10_000;
 
 export type RazorpayOrder = {
   id: string;
@@ -26,6 +27,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { Authorization: authHeader(), "Content-Type": "application/json", ...init?.headers },
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) {
     // Log Razorpay's error text; never send it to the browser.

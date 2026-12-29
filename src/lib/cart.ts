@@ -23,9 +23,13 @@ const sameLine = (a: CartLine, b: Omit<CartLine, "qty">) =>
 /** Drops anything the catalog no longer sells, so stale bags can't break checkout. */
 function sanitize(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return EMPTY;
+  const seen = new Set<string>();
   return raw.flatMap((l): CartLine[] => {
     const product = getProductById(l?.productId);
     if (!product || !sizes.includes(l.size) || !Number.isInteger(l.qty) || l.qty < 1) return [];
+    const key = `${l.productId}|${l.colour}|${l.size}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
     const max = Math.min(MAX_QTY_PER_LINE, getStock(product, l.colour, l.size));
     return max > 0 ? [{ productId: product.id, colour: l.colour, size: l.size, qty: Math.min(l.qty, max) }] : [];
   });

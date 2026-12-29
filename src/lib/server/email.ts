@@ -25,7 +25,13 @@ type Email = { to: string[]; replyTo?: string[]; subject: string; intro: string;
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const storeInbox = () => requireEnv("NOTIFY_EMAIL").split(",").map((e) => e.trim());
+/** Falls back to the public store address, so a missing setting never loses an order email. */
+const storeInbox = () => (process.env.NOTIFY_EMAIL || siteConfig.contact.email).split(",").map((e) => e.trim()).filter(Boolean);
+
+const TIMEOUT_MS = 8_000;
+
+/** Resend was down, busy or over its daily allowance: worth trying again later. */
+export class EmailRetryError extends Error {}
 
 /** `key` stops Resend from sending the same email twice if a webhook is retried. */
 async function send(email: Email, key: string) {
@@ -51,7 +57,7 @@ async function send(email: Email, key: string) {
   }</div>`;
   const text = [email.intro, rows.map(([k, v]) => `${k}: ${v}`).join("\n"), email.link && `${email.link.label}: ${email.link.href}`, unsubscribe && `Unsubscribe: ${unsubscribe}`].filter(Boolean).join("\n\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const request = fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${requireEnv("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": key },
     body: JSON.stringify({
@@ -65,8 +71,15 @@ async function send(email: Email, key: string) {
       headers: unsubscribe ? { "List-Unsubscribe": `<${siteConfig.url}/api/newsletter/${query}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`Resend failed (${key}): ${res.status} ${await res.text()}`);
+  const res = await request.catch((error) => {
+    throw new EmailRetryError(`Resend unreachable (${key})`, { cause: error });
+  });
+  if (!res.ok) {
+    const message = `Resend failed (${key}): ${res.status} ${await res.text()}`;
+    throw res.status === 429 || res.status >= 500 ? new EmailRetryError(message) : new Error(message);
+  }
 }
 
 const itemLines = (items: NoteItem[]) => items.map((i) => `${i.name} (${i.colour}, ${i.size}) × ${i.qty}`).join("\n");

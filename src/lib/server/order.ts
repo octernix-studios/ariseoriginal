@@ -15,8 +15,12 @@ export type PricedOrder = { lines: OrderLine[]; customer: Customer; subtotal: nu
 
 type Result = { ok: true; order: PricedOrder } | { ok: false; error: string };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const clean = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+const EMAIL = /^[a-z0-9_][^\s@,;<>"]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+/** One line of plain text: no emoji (Razorpay may refuse them) or invisible control characters. */
+const clean = (v: unknown) =>
+  typeof v === "string"
+    ? v.replace(/[\p{Extended_Pictographic}\p{Cs}\u200d\ufe0f]/gu, "").replace(/[\s\p{Cc}]+/gu, " ").trim()
+    : "";
 
 function parseCustomer(raw: unknown): Customer | string {
   const src = (raw ?? {}) as Record<string, unknown>;
@@ -29,6 +33,7 @@ function parseCustomer(raw: unknown): Customer | string {
     out[f.name] = value;
   }
   if (!EMAIL.test(out.email)) return "Enter a valid email.";
+  out.phone = out.phone.replace(/\D/g, "").slice(-10); // "+91 98765 43210" is fine to type.
   return out;
 }
 
@@ -70,7 +75,7 @@ export function buildOrder(body: unknown): Result {
 // ---------------------------------------------------------------------------
 
 const SEP = " | ";
-const cut = (s: string) => s.slice(0, 256);
+const cut = (s: string) => s.slice(0, 256); // The field limits in lib/checkout.ts keep a full address under this.
 
 export const addressLine = (c: Customer) => `${c.address}, ${c.city}, ${c.state} ${c.pincode}`;
 

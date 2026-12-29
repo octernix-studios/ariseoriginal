@@ -29,9 +29,9 @@ export const customerFields: {
   wide?: boolean;
 }[] = [
   { name: "name", label: "Full name", autoComplete: "name", maxLength: 80, wide: true },
-  { name: "phone", label: "Mobile number", autoComplete: "tel-national", type: "tel", inputMode: "tel", pattern: "[6-9][0-9]{9}", maxLength: 10 },
+  { name: "phone", label: "Mobile number", autoComplete: "tel-national", type: "tel", inputMode: "tel", pattern: "(\\+?91[ \\-]?|0)?[6-9][0-9]{4}[ \\-]?[0-9]{5}", maxLength: 16 },
   { name: "email", label: "Email", autoComplete: "email", type: "email", inputMode: "email", maxLength: 120 },
-  { name: "address", label: "Address (house, street, area)", autoComplete: "street-address", maxLength: 160, wide: true },
+  { name: "address", label: "Address (house, street, area)", autoComplete: "street-address", maxLength: 140, wide: true },
   { name: "city", label: "City", autoComplete: "address-level2", maxLength: 50 },
   { name: "state", label: "State", autoComplete: "address-level1", maxLength: 50 },
   { name: "pincode", label: "PIN code", autoComplete: "postal-code", inputMode: "numeric", pattern: "[1-9][0-9]{5}", maxLength: 6 },

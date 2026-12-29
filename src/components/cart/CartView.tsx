@@ -7,12 +7,12 @@ import { useRef, useState, type FormEvent } from "react";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
-import { formatPrice, getImages } from "@/data/products";
+import { formatPrice, getImages, toPaise } from "@/data/products";
 import { ImagePlaceholder } from "@/components/product/ImagePlaceholder";
 import { cart, priceCart, useCart, type PricedLine } from "@/lib/cart";
 import { customerFields, type CreateOrderResponse, type Customer } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
-import { loadRazorpay } from "@/lib/razorpay-checkout";
+import { loadRazorpay, paymentConfig } from "@/lib/razorpay-checkout";
 import { siteConfig } from "@/lib/site";
 
 type Status = { kind: "idle" | "working" | "error" | "info"; message?: string };
@@ -52,6 +52,9 @@ export function CartView() {
   // Reused when the customer closes the payment window and tries again, so one order is one sheet row.
   const lastOrder = useRef<{ request: string; order: Extract<CreateOrderResponse, { ok: true }> } | null>(null);
 
+  // Blocks a second click that lands before the button is disabled.
+  const opening = useRef(false);
+
   if (count === 0) {
     return (
       <div className="py-10 text-center">
@@ -64,6 +67,8 @@ export function CartView() {
 
   async function checkout(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (opening.current) return;
+    opening.current = true;
     const customer = Object.fromEntries(new FormData(e.currentTarget)) as Customer;
     setStatus({ kind: "working" });
 
@@ -72,6 +77,10 @@ export function CartView() {
       if (lastOrder.current?.request !== request) {
         const res = await fetch("/api/razorpay/create-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: request });
         const created = (await res.json()) as CreateOrderResponse;
+        if (created.ok && created.amount !== toPaise(total)) {
+          // This tab was open while a price changed.
+          return setStatus({ kind: "error", message: "A price in your bag has changed. Refresh the page to see the new total." });
+        }
         if (!created.ok) return setStatus({ kind: "error", message: created.error });
         lastOrder.current = { request, order: created };
       }
@@ -88,7 +97,7 @@ export function CartView() {
         order_id: order.orderId,
         name: siteConfig.name,
         description: `${count} ${count === 1 ? "item" : "items"}`,
-        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
+        prefill: { name: customer.name, email: customer.email, contact: customer.phone.replace(/\D/g, "").slice(-10) },
         theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() },
         handler: async (payment) => {
           setStatus({ kind: "working", message: "Confirming your payment…" });
@@ -109,6 +118,7 @@ export function CartView() {
             });
           }
         },
+        config: paymentConfig,
         modal: {
           ondismiss: () =>
             setStatus((s) => (s.kind === "working" && !s.message ? { kind: "info", message: "Payment cancelled. Your bag is saved, so you can try again." } : s)),
@@ -117,12 +127,14 @@ export function CartView() {
       rzp.on("payment.failed", (r) =>
         setStatus({
           kind: "error",
-          message: `Payment failed${r.error.description ? `: ${r.error.description}` : ""}. No money was taken. Try again or use another method.`,
+          message: `Payment failed${r.error.description ? `: ${r.error.description}` : ""}. Try again or use another method. If any money was debited, your bank will return it.`,
         }),
       );
       rzp.open();
     } catch {
       setStatus({ kind: "error", message: "Something went wrong. Check your connection and try again." });
+    } finally {
+      opening.current = false;
     }
   }
 

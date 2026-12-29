@@ -13,6 +13,7 @@ type RazorpayOptions = {
   prefill: { name: string; email: string; contact: string };
   theme: { color: string };
   handler: (response: RazorpaySuccess) => void;
+  config: { display: { hide: { method: string }[]; preferences: { show_default_blocks: boolean } } };
   modal: { ondismiss: () => void };
 };
 
@@ -23,6 +24,11 @@ declare global {
     Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
   }
 }
+
+/** Not offered for now (user's decision, Dec 2026): customers see UPI, cards and netbanking. */
+export const paymentConfig: RazorpayOptions["config"] = {
+  display: { hide: [{ method: "wallet" }, { method: "emi" }, { method: "paylater" }], preferences: { show_default_blocks: true } },
+};
 
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 let loading: Promise<boolean> | null = null;

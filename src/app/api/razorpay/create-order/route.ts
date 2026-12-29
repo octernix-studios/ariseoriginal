@@ -4,10 +4,14 @@ import { newOrderNo } from "@/lib/order-number";
 import { hasEnv, requireEnv } from "@/lib/server/env";
 import { addressLine, buildOrder, toNotes } from "@/lib/server/order";
 import { appendOrder } from "@/lib/server/orders-sheet";
+import { rateLimit } from "@/lib/server/rate-limit";
 import { createOrder } from "@/lib/server/razorpay";
 import { siteConfig } from "@/lib/site";
 
 const reply = (body: CreateOrderResponse, status = 200) => Response.json(body, { status });
+
+// Generous, because phones on one mobile network can share an IP.
+const isTooFast = rateLimit(20);
 
 /**
  * Step 1 of checkout: price the bag from the catalog (never from the browser), check stock,
@@ -28,6 +32,8 @@ export async function POST(request: Request) {
 
   const result = buildOrder(body);
   if (!result.ok) return reply({ ok: false, error: result.error }, 400);
+
+  if (await isTooFast()) return reply({ ok: false, error: "Too many tries. Please wait a few minutes." }, 429);
 
   const { order } = result;
   const orderNo = newOrderNo();

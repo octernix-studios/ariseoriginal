@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { sendWelcomeEmail } from "./server/email";
+import { rateLimit } from "./server/rate-limit";
 import { addSubscriber, removeSubscriber } from "./server/subscribers-sheet";
 
 export type NewsletterState = { status: "idle" | "error" | "done"; message: string };
@@ -13,18 +13,7 @@ const EMAIL = /^[a-z0-9][^\s@,;<>"]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 /** Order emails share Resend's daily allowance, so a flood of sign-ups can't use it up. */
 const WELCOME_EMAILS_PER_DAY = 40;
 
-/** Sign-ups allowed per visitor (IP). Kept in memory per server, so it slows bots rather than stopping them all. */
-const LIMIT = 5;
-const WINDOW_MS = 10 * 60_000;
-const recent = new Map<string, number[]>();
-
-function isTooFast(ip: string) {
-  const now = Date.now();
-  if (recent.size > 1000) recent.clear();
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.set(ip, [...times, now]);
-  return times.length >= LIMIT;
-}
+const isTooFast = rateLimit(5);
 
 const done: NewsletterState = { status: "done", message: "You're on the list. We'll email you when the next drop lands." };
 
@@ -39,8 +28,7 @@ export async function subscribe(_prev: NewsletterState, form: FormData): Promise
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return { status: "error", message: "Enter a valid email address." };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (isTooFast(ip)) return { status: "error", message: "Too many tries. Please wait a few minutes." };
+  if (await isTooFast()) return { status: "error", message: "Too many tries. Please wait a few minutes." };
 
   try {
     const added = await addSubscriber(email);

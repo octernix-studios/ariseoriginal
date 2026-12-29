@@ -2,6 +2,7 @@
 
 import { parseOrderNo } from "./order-number";
 import { findForTracking } from "./server/orders-sheet";
+import { rateLimit } from "./server/rate-limit";
 
 export type TrackedOrder = {
   orderNo: string;
@@ -16,6 +17,8 @@ export type TrackedOrder = {
 };
 
 export type TrackState = { error?: string; order?: TrackedOrder };
+
+const isTooFast = rateLimit(30);
 
 const STEPS = ["paid", "packed", "shipped", "delivered"];
 
@@ -39,6 +42,8 @@ export async function trackOrder(_prev: TrackState, form: FormData): Promise<Tra
   if (!orderNo) return { error: "Enter the order number from your confirmation email, like AR-7K3QF9XW." };
   if (phone.length !== 10) return { error: "Enter the 10-digit mobile number you ordered with." };
 
+  if (await isTooFast()) return { error: "Too many tries. Please wait a few minutes." };
+
   let row;
   try {
     row = await findForTracking(orderNo, phone);
@@ -49,7 +54,8 @@ export async function trackOrder(_prev: TrackState, form: FormData): Promise<Tra
   if (!row) return { error: "We couldn't find that order. Check the order number and mobile number." };
 
   const shipping = row["Shipping status"].trim();
-  const paid = row["Payment status"] === "Paid";
+  const payment = row["Payment status"].trim();
+  const unpaid = !payment || payment === "Payment pending" || payment === "Failed";
   const step = STEPS.indexOf(shipping.toLowerCase());
   const sizes = row["Size / colour"].split("\n");
 
@@ -58,11 +64,14 @@ export async function trackOrder(_prev: TrackState, form: FormData): Promise<Tra
       orderNo,
       date: row.Date,
       step: Math.max(step, 0),
-      notice: !paid
+      // Anything else typed in the payment cell (e.g. "Refunded") is shown as it is.
+      notice: unpaid
         ? "We haven't received a payment for this order. If money was debited, contact us and we'll check."
-        : shipping && step === -1
-          ? shipping
-          : undefined,
+        : payment !== "Paid"
+          ? payment
+          : shipping && step === -1
+            ? shipping
+            : undefined,
       items: row.Items.split("\n").map((item, i) => (sizes[i] ? `${item} (${sizes[i]})` : item)),
       courier: row.Courier.trim(),
       trackingUrl: webLink(row["Tracking link"]),
