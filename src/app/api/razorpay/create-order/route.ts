@@ -1,15 +1,18 @@
 import { toPaise } from "@/data/products";
 import type { CreateOrderResponse } from "@/lib/checkout";
+import { newOrderNo } from "@/lib/order-number";
 import { hasEnv, requireEnv } from "@/lib/server/env";
-import { buildOrder, toNotes } from "@/lib/server/order";
+import { addressLine, buildOrder, toNotes } from "@/lib/server/order";
+import { appendOrder } from "@/lib/server/orders-sheet";
 import { createOrder } from "@/lib/server/razorpay";
 import { siteConfig } from "@/lib/site";
 
 const reply = (body: CreateOrderResponse, status = 200) => Response.json(body, { status });
 
 /**
- * Step 1 of checkout: price the bag from the catalog (never from the browser),
- * check stock, and create a Razorpay order carrying the full order in its notes.
+ * Step 1 of checkout: price the bag from the catalog (never from the browser), check stock,
+ * create a Razorpay order carrying the full order in its notes, and log it in the sheet
+ * as "Payment pending" before the payment window opens.
  */
 export async function POST(request: Request) {
   if (!siteConfig.checkoutEnabled || !hasEnv("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET")) {
@@ -26,13 +29,22 @@ export async function POST(request: Request) {
   const result = buildOrder(body);
   if (!result.ok) return reply({ ok: false, error: result.error }, 400);
 
+  const { order } = result;
+  const orderNo = newOrderNo();
   try {
-    const order = await createOrder({
-      amount: toPaise(result.order.total),
-      receipt: `arise_${Date.now()}`,
-      notes: toNotes(result.order),
-    });
-    return reply({ ok: true, orderId: order.id, amount: order.amount, currency: "INR", keyId: requireEnv("RAZORPAY_KEY_ID") });
+    const rzp = await createOrder({ amount: toPaise(order.total), receipt: orderNo, notes: toNotes(order, orderNo) });
+
+    // A sheet outage must not block a sale: the webhook adds the row if it's missing.
+    await appendOrder({
+      orderNo,
+      razorpayOrderId: rzp.id,
+      status: "Payment pending",
+      customer: { ...order.customer, address: addressLine(order.customer) },
+      lines: order.lines,
+      amount: order.total,
+    }).catch((error) => console.error(error));
+
+    return reply({ ok: true, orderNo, orderId: rzp.id, amount: rzp.amount, currency: "INR", keyId: requireEnv("RAZORPAY_KEY_ID") });
   } catch (error) {
     console.error(error);
     return reply({ ok: false, error: "We couldn't start the payment. Please try again in a minute." }, 502);

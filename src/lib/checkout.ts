@@ -14,7 +14,7 @@ export type Customer = {
 export type CreateOrderRequest = { items: CartLine[]; customer: Customer };
 
 export type CreateOrderResponse =
-  | { ok: true; orderId: string; amount: number; currency: "INR"; keyId: string }
+  | { ok: true; orderNo: string; orderId: string; amount: number; currency: "INR"; keyId: string }
   | { ok: false; error: string };
 
 /** Field rules, used for browser validation attributes and re-checked on the server. */

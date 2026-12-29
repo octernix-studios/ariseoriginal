@@ -62,6 +62,6 @@ export const siteConfig = {
     returnDays: 7,
     dispatchDays: "1–2 business days",
     deliveryDays: "3–7 business days",
-    lastUpdated: "24 November 2026",
+    lastUpdated: "29 December 2026",
   },
 } as const;

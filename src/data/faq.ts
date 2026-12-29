@@ -46,7 +46,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
       },
       {
         q: "How do I track my order?",
-        a: `We share the courier tracking details by email or phone once your order ships. Haven't received them? Email ${contact.email} or DM us on Instagram.`,
+        a: `Open Track your order (linked at the bottom of every page) and enter your order number and mobile number. You'll see the courier and tracking link once it ships. Need help? Email ${contact.email} or DM us on Instagram.`,
       },
     ],
   },

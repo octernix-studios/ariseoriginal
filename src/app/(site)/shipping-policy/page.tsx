@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PolicyContact, PolicyPage } from "@/components/ui/PolicyPage";
 import { formatPrice } from "@/data/products";
 import { siteConfig } from "@/lib/site";
@@ -50,8 +51,9 @@ export default function ShippingPolicyPage() {
 
       <h2>Tracking</h2>
       <p>
-        Once your order ships, we send the courier name and tracking number to the email or phone number you gave at
-        checkout. If you haven&apos;t received them within {policy.dispatchDays}, email{" "}
+        Check your order any time on the <Link href="/track-order">Track your order</Link> page, with your order number
+        and mobile number. The courier and tracking link appear there once it ships. If nothing shows after{" "}
+        {policy.dispatchDays}, email{" "}
         <a href={`mailto:${contact.email}`}>{contact.email}</a>.
       </p>
 

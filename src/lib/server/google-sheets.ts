@@ -2,32 +2,13 @@ import { createSign } from "node:crypto";
 import { requireEnv } from "./env";
 
 /**
- * Order log in a Google Sheet, written by a service account (no SDK needed).
+ * Minimal Google Sheets client, signed in as a service account (no SDK needed).
  *
- * Setup: create a service account in Google Cloud, enable the Sheets API, download
- * its JSON key into GOOGLE_SERVICE_ACCOUNT_JSON, and share the sheet with the
- * service account's email as an Editor. The sheet needs a tab named "Orders"
- * whose first row holds the column headings in `ORDER_COLUMNS` order.
- *
- * The sheet holds customer addresses and phone numbers: share it only with the
- * client and the developer.
+ * Setup: create a service account in Google Cloud, enable the Sheets API, put its JSON key in
+ * GOOGLE_SERVICE_ACCOUNT_JSON, and share the sheet with the service account's email as an Editor.
+ * What goes in the sheet is in ./orders-sheet.ts.
  */
-const TAB = "Orders";
-
-export const ORDER_COLUMNS = [
-  "timestamp",
-  "razorpay_order_id",
-  "razorpay_payment_id",
-  "status",
-  "name",
-  "phone",
-  "email",
-  "address",
-  "items",
-  "size/colour",
-  "amount",
-  "shipping status",
-] as const;
+const TIMEOUT_MS = 8_000;
 
 type ServiceAccount = { client_email: string; private_key: string };
 
@@ -58,6 +39,7 @@ async function getAccessToken() {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`Google token request failed: ${res.status} ${await res.text()}`);
   const { access_token, expires_in } = (await res.json()) as { access_token: string; expires_in: number };
@@ -65,28 +47,14 @@ async function getAccessToken() {
   return access_token;
 }
 
-async function sheets(path: string, init?: RequestInit) {
+export async function sheets(path: string, init?: RequestInit) {
   const sheetId = requireEnv("GOOGLE_SHEET_ID");
   const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" },
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`Google Sheets ${path} failed: ${res.status} ${await res.text()}`);
   return res.json();
-}
-
-/** True if a row with this Razorpay payment id already exists (webhook dedupe). */
-export async function hasPayment(paymentId: string) {
-  const data = (await sheets(`/values/${encodeURIComponent(`${TAB}!C:C`)}`)) as { values?: string[][] };
-  return (data.values ?? []).some(([cell]) => cell === paymentId);
-}
-
-export async function appendOrderRow(row: Record<(typeof ORDER_COLUMNS)[number], string>) {
-  const range = encodeURIComponent(`${TAB}!A:L`);
-  // RAW keeps phone numbers and ids as text (no formula or number parsing).
-  await sheets(`/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, {
-    method: "POST",
-    body: JSON.stringify({ values: [ORDER_COLUMNS.map((c) => row[c])] }),
-  });
 }

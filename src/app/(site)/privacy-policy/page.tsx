@@ -21,8 +21,9 @@ export default function PrivacyPolicyPage() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Order details:</strong> your name, phone number, email and shipping address, and the items you buy.</li>
+        <li><strong>Order details:</strong> your name, phone number, email and shipping address, and the items you buy. We save these when you continue to payment, even if the payment isn&apos;t completed.</li>
         <li><strong>Payment details:</strong> handled entirely by Razorpay. We receive a payment id and status, never your card, UPI or bank credentials.</li>
+        <li><strong>Newsletter:</strong> your email address and the date you signed up, if you join our list.</li>
         <li><strong>Messages:</strong> anything you send us by email, phone or Instagram.</li>
         <li><strong>Technical data:</strong> basic, anonymous information your browser sends (device type, pages visited), used to keep the site working.</li>
       </ul>
@@ -31,6 +32,7 @@ export default function PrivacyPolicyPage() {
       <ul>
         <li>To process, ship and support your order, including returns and refunds.</li>
         <li>To contact you about your order.</li>
+        <li>To send you news about drops and offers, only if you signed up. Every newsletter has an unsubscribe link.</li>
         <li>To meet legal, tax and accounting obligations.</li>
       </ul>
       <p>We do not sell your personal information or use it for third-party advertising.</p>
@@ -51,7 +53,7 @@ export default function PrivacyPolicyPage() {
       </p>
 
       <h2>How long we keep it</h2>
-      <p>We keep order records for as long as tax and accounting laws require (generally 8 years), then delete them.</p>
+      <p>We keep order records for as long as tax and accounting laws require (generally 8 years), then delete them. If you unsubscribe from our newsletter, we keep your address marked as unsubscribed so we don&apos;t email you again; ask us and we&apos;ll delete it.</p>
 
       <h2>Your rights</h2>
       <p>

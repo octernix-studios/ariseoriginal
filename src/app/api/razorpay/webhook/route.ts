@@ -1,26 +1,24 @@
-import { formatPrice } from "@/data/products";
-import { sendOrderEmail } from "@/lib/server/email";
-import { appendOrderRow, hasPayment } from "@/lib/server/google-sheets";
+import { sendCustomerEmail, sendStoreEmail } from "@/lib/server/email";
 import { itemsFromNotes } from "@/lib/server/order";
+import { appendOrder, findByRazorpayOrder, setPayment } from "@/lib/server/orders-sheet";
 import { fetchOrder, notesOf, verifyWebhookSignature } from "@/lib/server/razorpay";
 
 /**
- * Razorpay webhook: the source of truth for orders.
+ * Razorpay webhook: the source of truth for payments.
  * Subscribe to `payment.captured` and `payment.failed` in the Razorpay dashboard
  * (Settings → Webhooks) with URL https://www.ariseoriginal.com/api/razorpay/webhook.
  *
- * Idempotent: Razorpay retries deliveries, so a payment id already in the sheet is skipped.
- * Returning a non-2xx status makes Razorpay retry, so we only do that when the sheet
- * write fails (the one step that must happen).
+ * It updates the "Payment pending" row that checkout added, or adds the row if that write failed.
+ * Safe to receive twice or out of order: a paid order is never changed or emailed again.
+ * A non-2xx reply makes Razorpay retry, so we only send one when the sheet write fails
+ * (the one step that must happen).
  */
 type PaymentEntity = {
   id: string;
   order_id: string | null;
   amount: number;
-  status: string;
   email?: string;
   contact?: string;
-  error_description?: string | null;
   notes?: Record<string, string> | [];
 };
 
@@ -41,45 +39,35 @@ export async function POST(request: Request) {
 
   const event = JSON.parse(raw) as { event: string; payload: { payment?: { entity: PaymentEntity } } };
   const payment = event.payload.payment?.entity;
-  if (!HANDLED.has(event.event) || !payment) return new Response("Ignored");
+  // Payments without an order (e.g. payment links) don't come from this site.
+  if (!HANDLED.has(event.event) || !payment?.order_id) return new Response("Ignored");
 
   try {
-    if (await hasPayment(payment.id)) return new Response("Duplicate");
+    const status = event.event === "payment.captured" ? "Paid" : "Failed";
+    const existing = await findByRazorpayOrder(payment.order_id);
+    if (existing?.row["Payment status"] === "Paid") return new Response("Already paid");
 
     // The full order (items, address) lives in the Razorpay order's notes.
-    const order = payment.order_id ? await fetchOrder(payment.order_id).catch(() => null) : null;
-    const notes = notesOf(order) ?? (Array.isArray(payment.notes) ? undefined : payment.notes) ?? {};
-    const items = itemsFromNotes(notes);
-    const captured = event.event === "payment.captured";
-
-    const row = {
-      timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
-      razorpay_order_id: payment.order_id ?? "",
-      razorpay_payment_id: payment.id,
-      status: captured ? "paid" : `failed${payment.error_description ? `: ${payment.error_description}` : ""}`,
-      name: notes.name ?? "",
+    const rzpOrder = await fetchOrder(payment.order_id).catch(() => null);
+    const notes = notesOf(rzpOrder) ?? (Array.isArray(payment.notes) ? undefined : payment.notes) ?? {};
+    const order = {
+      orderNo: notes.order_no ?? existing?.row["Order no"] ?? payment.order_id,
+      paymentId: payment.id,
+      amount: payment.amount / 100,
+      name: notes.name ?? existing?.row.Name ?? "",
       phone: notes.phone ?? payment.contact ?? "",
       email: notes.email ?? payment.email ?? "",
-      address: notes.address ?? "",
-      items: items.map((i) => `${i.name} × ${i.qty}`).join("\n"),
-      "size/colour": items.map((i) => `${i.colour} / ${i.size}`).join("\n"),
-      amount: formatPrice(payment.amount / 100),
-      "shipping status": "",
+      address: notes.address ?? existing?.row.Address ?? "",
+      items: itemsFromNotes(notes),
     };
-    await appendOrderRow(row);
 
-    if (captured) {
-      // The row is saved, so an email failure is logged rather than retried (a retry would be deduped anyway).
-      await sendOrderEmail(`New ARISE order: ${row.amount} from ${row.name || "a customer"}`, [
-        ["Amount", row.amount],
-        ["Name", row.name],
-        ["Phone", row.phone],
-        ["Email", row.email],
-        ["Address", row.address],
-        ["Items", items.map((i) => `${i.name} (${i.colour}, ${i.size}) × ${i.qty}`).join("\n")],
-        ["Payment id", payment.id],
-        ["Order id", row.razorpay_order_id],
-      ]).catch((error) => console.error(error));
+    if (existing) await setPayment(existing.rowNumber, status, payment.id);
+    else await appendOrder({ ...order, razorpayOrderId: payment.order_id, status, customer: order, lines: order.items });
+
+    if (status === "Paid") {
+      // The sheet is updated, so an email failure is logged, not retried.
+      const sent = await Promise.allSettled([sendStoreEmail(order), order.email ? sendCustomerEmail(order) : undefined]);
+      for (const r of sent) if (r.status === "rejected") console.error(r.reason);
     }
 
     return new Response("OK");

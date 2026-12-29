@@ -9,8 +9,8 @@
  * photos in `public/products/<folder>/<colour>/`. Catalog order is display order.
  *
  * Real products, prices, sizes and colours from the client (Dec 2026). Still to confirm: stock,
- * descriptions and hoodie fabric. Model photos (men + women) exist for every product except the
- * two compression tops.
+ * descriptions and hoodie fabric. Product and men's photos are the client's own shoot; the women's
+ * photos are AI images. Still missing: black compression tops, and women in both compression tops.
  */
 
 /** Display order everywhere (filter tabs, shop filters). */
@@ -57,12 +57,13 @@ export const occasionLabels: Record<Occasion, string> = {
 export type Model = "men" | "women";
 
 export type ProductImage = {
-  /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-men-front.webp". */
+  /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-product-front.webp". */
   src: string;
   /** Describe the photo for screen readers and SEO. */
   alt: string;
+  /** Left out for product-only photos (no model). */
   model?: Model;
-  view?: "front" | "back";
+  view?: "front" | "side" | "back";
 };
 
 export type ProductColour = {
@@ -72,7 +73,7 @@ export type ProductColour = {
   hex: string;
   /** Units in stock per size. A size missing here (or 0) is sold out in this colour. */
   stock: Partial<Record<Size, number>>;
-  /** Photos of this colour: the first is the main one, the second shows on card hover. Empty until shot. */
+  /** Photos of this colour, product-only shots first, then models. Empty until shot. */
   images: ProductImage[];
 };
 
@@ -111,22 +112,36 @@ const sizesSL: Size[] = ["S", "M", "L"];
 // PLACEHOLDER stock: checkout is off, so every size shows as available until real counts arrive.
 const stock = { S: 10, M: 10, L: 10 };
 
-/** The four photos shot for each colour, in gallery order: men front/back, then women front/back. */
-const angles = (["men", "women"] as const).flatMap((model) =>
-  (["front", "back"] as const).map((view) => ({ model, view })),
-);
+type View = NonNullable<ProductImage["view"]>;
+type ShotList = { men?: View[]; women?: View[] };
+
+const frontBack: View[] = ["front", "back"];
+const allViews: View[] = ["front", "side", "back"];
+
+/** File name part per model. Women become "studio-women" once the studio photos replace the gym ones. */
+const modelFile: Record<Model, string> = { men: "studio-men", women: "women" };
 
 /**
- * The 4 photos of one colour. Files follow one SEO-friendly pattern:
- * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<men|women>-<front|back>.webp`.
+ * The photos of one colour, in gallery order: the product on its own, then men, then women.
+ * Files follow one SEO-friendly pattern:
+ * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<product|studio-men|women>-<front|side|back>.webp`.
+ * Give a replaced photo a new name: browsers and the image cache keep the old one under the same name.
  */
-const shots = (slug: string, colour: string, alt: string): ProductImage[] =>
-  angles.map(({ model, view }) => ({
-    src: `/products/${slug}/${colour}/arise-${slug}-${colour}-${model}-${view}.webp`,
-    alt: `${alt}, worn by a ${model === "men" ? "male" : "female"} model, ${view} view`,
-    model,
-    view,
-  }));
+function shots(slug: string, colour: string, alt: string, { men = allViews, women = frontBack }: ShotList = {}): ProductImage[] {
+  const src = (who: string, view: View) => `/products/${slug}/${colour}/arise-${slug}-${colour}-${who}-${view}.webp`;
+  const onModel = (model: Model, views: View[]) =>
+    views.map((view) => ({
+      src: src(modelFile[model], view),
+      alt: `${alt}, worn by a ${model === "men" ? "male" : "female"} model, ${view} view`,
+      model,
+      view,
+    }));
+  return [
+    ...frontBack.map((view) => ({ src: src("product", view), alt: `${alt}, ${view} view`, view })),
+    ...onModel("men", men),
+    ...onModel("women", women),
+  ];
+}
 
 export const products: Product[] = [
   {
@@ -135,9 +150,10 @@ export const products: Product[] = [
     name: "Zip Hoodie",
     category: "hoodies",
     price: 1399,
+    compareAtPrice: 2798,
     tags: ["new"],
     occasions: ["everyday", "layering"],
-    description: "A full-zip hoodie with a relaxed fit, front pockets and the ARISE sun mark. Fabric details coming soon.",
+    description: "A full-zip hoodie with a relaxed fit and front pockets. Fabric details coming soon.",
     sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("zip-hoodie", "black", "ARISE full-zip hoodie in black") },
@@ -150,9 +166,10 @@ export const products: Product[] = [
     name: "Classic Hoodie",
     category: "hoodies",
     price: 1299,
+    compareAtPrice: 2598,
     tags: ["new"],
     occasions: ["everyday", "layering"],
-    description: "A pullover hoodie with a relaxed fit, kangaroo pocket and the ARISE sun mark. Fabric details coming soon.",
+    description: "A pullover hoodie with a relaxed fit and a kangaroo pocket. Fabric details coming soon.",
     sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("classic-hoodie", "black", "ARISE pullover hoodie in black") },
@@ -165,13 +182,15 @@ export const products: Product[] = [
     name: "Compression Half Sleeve",
     category: "compression",
     price: 799,
+    compareAtPrice: 1598,
     occasions: ["training", "running"],
     description: "A half-sleeve, second-skin compression top in a breathable nylon-spandex mesh that moves with every rep.",
     details: ["N1 mesh fabric", "77% nylon, 23% spandex", "Flat-seam stitching"],
     sizes: sizesSL,
     colours: [
+      // White first: black hasn't been photographed yet.
+      { name: "White", hex: "#f4f4f2", stock, images: shots("compression-half-sleeve", "white", "ARISE half-sleeve compression top in white", { women: [] }) },
       { name: "Black", hex: "#1a1a1a", stock, images: [] },
-      { name: "White", hex: "#f4f4f2", stock, images: [] },
     ],
   },
   {
@@ -180,13 +199,15 @@ export const products: Product[] = [
     name: "Compression Full Sleeve",
     category: "compression",
     price: 899,
+    compareAtPrice: 1798,
     occasions: ["training", "running", "layering"],
     description: "A full-sleeve, second-skin compression top in a breathable nylon-spandex mesh that moves with every rep.",
     details: ["N1 mesh fabric", "77% nylon, 23% spandex", "Flat-seam stitching"],
     sizes: sizesSL,
     colours: [
+      // White first: black hasn't been photographed yet.
+      { name: "White", hex: "#f4f4f2", stock, images: shots("compression-full-sleeve", "white", "ARISE full-sleeve compression top in white", { women: [] }) },
       { name: "Black", hex: "#1a1a1a", stock, images: [] },
-      { name: "White", hex: "#f4f4f2", stock, images: [] },
     ],
   },
   {
@@ -195,6 +216,7 @@ export const products: Product[] = [
     name: "Waffle Henley",
     category: "tees",
     price: 899,
+    compareAtPrice: 1798,
     occasions: ["training", "everyday"],
     description: "A textured cotton waffle henley, bio-washed for a soft feel from the first wear.",
     details: ["Cotton waffle knit, 240 GSM", "Silicone finish", "Bio-washed"],
@@ -210,13 +232,14 @@ export const products: Product[] = [
     name: "Terry Joggers",
     category: "joggers",
     price: 899,
+    compareAtPrice: 1798,
     occasions: ["training", "everyday"],
     description: "Heavyweight cotton terry joggers for training days and rest days.",
     details: ["280 GSM cotton terry", "100% cotton"],
     sizes: sizesSL,
     colours: [
       { name: "Black", hex: "#1a1a1a", stock, images: shots("terry-joggers", "black", "ARISE terry joggers in black") },
-      { name: "Grey", hex: "#9a9a98", stock, images: shots("terry-joggers", "grey", "ARISE terry joggers in grey") },
+      { name: "Grey", hex: "#9a9a98", stock, images: shots("terry-joggers", "grey", "ARISE terry joggers in grey", { men: frontBack }) },
     ],
   },
 ];
@@ -285,17 +308,29 @@ export const getProductsByTag = (tag: ProductTag) =>
 export const getActiveCategories = () =>
   categories.filter((c) => products.some((p) => p.category === c));
 
-/** Photos for one colour, falling back to the first colour that has any. Empty if none do. */
+/** Photos of one colour (empty if it hasn't been shot), or of the first colour that has any. */
 export function getImages(product: Product, colourName?: string): ProductImage[] {
-  const chosen = colourName ? getColour(product, colourName)?.images : undefined;
-  return chosen?.length ? chosen : (product.colours.find((c) => c.images.length > 0)?.images ?? []);
+  if (colourName) return getColour(product, colourName)?.images ?? [];
+  return product.colours.find((c) => c.images.length > 0)?.images ?? [];
 }
 
-/** Card photos (main + hover) on one model, falling back to any photos when that model has none. */
-export function getModelImages(product: Product, model?: Model): ProductImage[] {
+/** Gallery photos for one edit: the product on its own first, then only that model. */
+export const getGallery = (product: Product, colourName: string, model: Model): ProductImage[] =>
+  getImages(product, colourName).filter((i) => !i.model || i.model === model);
+
+/** Models this product was photographed on, in any colour. */
+export const getModels = (product: Product): Model[] =>
+  (["men", "women"] as const).filter((m) => product.colours.some((c) => c.images.some((i) => i.model === m)));
+
+/**
+ * Card photos [main, hover]. By default the product on its own, then worn; with a model
+ * (For him / For her), worn on that model first, then the product.
+ */
+export function getCardImages(product: Product, model?: Model): ProductImage[] {
   const images = getImages(product);
-  const onModel = model ? images.filter((i) => i.model === model) : [];
-  return onModel.length ? onModel : images;
+  const flat = images.find((i) => !i.model);
+  const worn = images.find((i) => i.model && (!model || i.model === model));
+  return (model ? [worn, flat] : [flat, worn]).filter((i) => i !== undefined);
 }
 
 /**

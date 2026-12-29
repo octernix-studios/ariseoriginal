@@ -39,7 +39,7 @@ export default function ContactPage() {
               >
                 <Icon name={c.icon} className="size-6" />
                 <span className="type-eyebrow mt-8 opacity-70">{c.label}</span>
-                <span className="type-feature mt-2 break-words normal-case">{c.value}</span>
+                <span className="type-feature mt-2 wrap-anywhere normal-case">{c.value}</span>
               </a>
             </li>
           ))}

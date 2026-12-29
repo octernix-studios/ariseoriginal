@@ -33,6 +33,8 @@
    * 16px phones, 24px tablets, 60px desktop (the Figma frame's margins).
    */
   --gutter: 1rem;
+  /* Height of the sale strip above the header; also keeps anchor jumps clear of it. */
+  --sale-banner: 2.25rem;
 }
 @media (min-width: 40rem) {
   :root {
@@ -343,6 +345,7 @@
 
 html {
   color-scheme: light;
+  scroll-padding-top: var(--sale-banner);
 }
 
 /*

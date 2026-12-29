@@ -4,8 +4,10 @@ import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
 import { mainNav } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site";
+import { getSaleProducts } from "@/data/products";
 import { BagLink } from "./BagLink";
 import { MobileMenu } from "./MobileMenu";
+import { SaleBanner } from "./SaleBanner";
 
 /**
  * Sticky site header: nav left, logo centred, utilities right (desktop).
@@ -15,6 +17,7 @@ import { MobileMenu } from "./MobileMenu";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line-header bg-background">
+      {getSaleProducts().length > 0 && <SaleBanner />}
       <Container className="grid h-14 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.25rem]">
         <div>
           <MobileMenu />

@@ -17,7 +17,7 @@ export default function FaqPage() {
       <PageHeader eyebrow="Help" title="FAQ" intro="Ordering, shipping, returns and fit. Can't find your answer? Get in touch." />
       <Container className="py-12 lg:py-15">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-15">
-          <nav aria-label="FAQ topics" className="lg:sticky lg:top-24 lg:self-start">
+          <nav aria-label="FAQ topics" className="lg:sticky lg:top-32 lg:self-start">
             <ul className="type-ui flex flex-wrap gap-x-6 gap-y-3 lg:flex-col">
               {faqGroups.map((g) => (
                 <li key={g.id}>

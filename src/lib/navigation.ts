@@ -42,8 +42,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       { label: "Shipping", href: "/shipping-policy" },
       { label: "Returns", href: "/refund-policy" },
       { label: "Size guide", href: "/faq#size-guide" },
-      // Orders ship manually, so tracking requests go through the contact page.
-      { label: "Track your order", href: "/contact" },
+      { label: "Track your order", href: "/track-order" },
       { label: "Contact us", href: "/contact" },
     ],
   },

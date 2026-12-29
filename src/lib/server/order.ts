@@ -7,7 +7,7 @@ import { getShipping } from "@/lib/shipping";
  * from the catalog only; the browser just says what it wants.
  */
 
-export const MAX_LINES = 8; // Each line takes one Razorpay note (15 max, 6 used for the customer).
+export const MAX_LINES = 8; // Each line takes one Razorpay note (15 max, 7 used for the order itself).
 const MAX_QTY = 10;
 
 export type OrderLine = { productId: string; name: string; colour: string; size: Size; qty: number; price: number };
@@ -72,13 +72,16 @@ export function buildOrder(body: unknown): Result {
 const SEP = " | ";
 const cut = (s: string) => s.slice(0, 256);
 
-export function toNotes(order: PricedOrder): Record<string, string> {
+export const addressLine = (c: Customer) => `${c.address}, ${c.city}, ${c.state} ${c.pincode}`;
+
+export function toNotes(order: PricedOrder, orderNo: string): Record<string, string> {
   const { customer: c } = order;
   const notes: Record<string, string> = {
+    order_no: orderNo,
     name: cut(c.name),
     phone: c.phone,
     email: cut(c.email),
-    address: cut(`${c.address}, ${c.city}, ${c.state} ${c.pincode}`),
+    address: cut(addressLine(c)),
     subtotal: String(order.subtotal),
     shipping: String(order.shipping),
   };

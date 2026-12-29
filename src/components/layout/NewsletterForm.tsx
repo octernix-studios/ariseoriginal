@@ -27,9 +27,11 @@ export function NewsletterForm() {
           aria-describedby="newsletter-note"
           className="type-body min-w-0 flex-1 bg-transparent px-3 text-foreground outline-none placeholder:text-muted sm:px-6"
         />
-        <button type="submit" disabled={pending} className={buttonClass("solid", "type-button-sm h-11 px-4 sm:px-7")}>
-          Subscribe
-          <Icon name="arrowRight" />
+        {/* Spam trap: hidden from people and screen readers. */}
+        <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+        <button type="submit" disabled={pending} className={buttonClass("solid", "type-button-sm h-11 px-4 disabled:opacity-60 sm:px-7")}>
+          {pending ? "Joining…" : "Subscribe"}
+          {!pending && <Icon name="arrowRight" />}
         </button>
       </div>
       <p id="newsletter-note" aria-live="polite" className="type-body mt-5 text-inverse-muted">

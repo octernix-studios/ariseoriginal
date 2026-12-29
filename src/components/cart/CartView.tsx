@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -49,6 +49,8 @@ export function CartView() {
   const { lines, count, subtotal, shipping, total } = priceCart(useCart());
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const working = status.kind === "working";
+  // Reused when the customer closes the payment window and tries again, so one order is one sheet row.
+  const lastOrder = useRef<{ request: string; order: Extract<CreateOrderResponse, { ok: true }> } | null>(null);
 
   if (count === 0) {
     return (
@@ -66,13 +68,14 @@ export function CartView() {
     setStatus({ kind: "working" });
 
     try {
-      const res = await fetch("/api/razorpay/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: lines.map(({ productId, colour, size, qty }) => ({ productId, colour, size, qty })), customer }),
-      });
-      const order = (await res.json()) as CreateOrderResponse;
-      if (!order.ok) return setStatus({ kind: "error", message: order.error });
+      const request = JSON.stringify({ items: lines.map(({ productId, colour, size, qty }) => ({ productId, colour, size, qty })), customer });
+      if (lastOrder.current?.request !== request) {
+        const res = await fetch("/api/razorpay/create-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: request });
+        const created = (await res.json()) as CreateOrderResponse;
+        if (!created.ok) return setStatus({ kind: "error", message: created.error });
+        lastOrder.current = { request, order: created };
+      }
+      const { order } = lastOrder.current;
 
       if (!(await loadRazorpay()) || !window.Razorpay) {
         return setStatus({ kind: "error", message: "The payment window didn't load. Check your connection and try again." });
@@ -97,12 +100,12 @@ export function CartView() {
             });
             if (!verify.ok) throw new Error("verify failed");
             cart.clear();
-            router.push(`/checkout/success?payment=${encodeURIComponent(payment.razorpay_payment_id)}`);
+            router.push(`/checkout/success?order=${order.orderNo}&payment=${encodeURIComponent(payment.razorpay_payment_id)}`);
           } catch {
             // Money may have moved: don't ask them to pay again. The webhook still records the order.
             setStatus({
               kind: "info",
-              message: `We received a response from the bank but couldn't confirm it here. Please don't pay again. If money was debited, your order is safe. ${contactLine} Payment id: ${payment.razorpay_payment_id}.`,
+              message: `We received a response from the bank but couldn't confirm it here. Please don't pay again. If money was debited, your order is safe. ${contactLine} Order: ${order.orderNo}. Payment id: ${payment.razorpay_payment_id}.`,
             });
           }
         },
@@ -168,7 +171,7 @@ export function CartView() {
         </p>
       </section>
 
-      <section aria-labelledby="checkout-title" className="bg-surface p-5 sm:p-8 lg:sticky lg:top-24 lg:self-start">
+      <section aria-labelledby="checkout-title" className="bg-surface p-5 sm:p-8 lg:sticky lg:top-32 lg:self-start">
         <h2 id="checkout-title" className="type-feature">Order summary</h2>
         <dl className="type-ui mt-6 space-y-3">
           <div className="flex justify-between">

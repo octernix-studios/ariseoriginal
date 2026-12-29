@@ -44,13 +44,12 @@ export const stats = [
 /** Category cards ("Shop by category"), in display order. */
 // Leave `image` out to show the dark "Launching soon" tile, as on product cards without photos.
 export const categoryCards: { category: Category; title: string; blurb: string; image?: string }[] = [
-  // No branded compression photo yet.
-  { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put." },
   // These reuse product photos. The card crops from the top and its text box covers the bottom
   // ~30%, so pick shots with the garment in the upper two-thirds.
-  { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/products/zip-hoodie/grey/arise-zip-hoodie-grey-women-front.webp" },
-  { category: "joggers", title: "Joggers", blurb: "280 GSM cotton terry, built to move.", image: "/products/terry-joggers/black/arise-terry-joggers-black-women-front.webp" },
-  { category: "tees", title: "Henleys", blurb: "Bio-washed cotton waffle knit.", image: "/products/waffle-henley/acid-wash-grey/arise-waffle-henley-acid-wash-grey-men-front.webp" },
+  { category: "compression", title: "Compression", blurb: "Second-skin fit that stays put.", image: "/products/compression-full-sleeve/white/arise-compression-full-sleeve-white-studio-men-front.webp" },
+  { category: "hoodies", title: "Hoodies", blurb: "Zip and pullover, for cold starts.", image: "/products/zip-hoodie/grey/arise-zip-hoodie-grey-studio-men-front.webp" },
+  { category: "joggers", title: "Joggers", blurb: "280 GSM cotton terry, built to move.", image: "/products/terry-joggers/black/arise-terry-joggers-black-studio-men-side.webp" },
+  { category: "tees", title: "Henleys", blurb: "Bio-washed cotton waffle knit.", image: "/products/waffle-henley/acid-wash-grey/arise-waffle-henley-acid-wash-grey-studio-men-front.webp" },
 ];
 
 export const marquee = [
@@ -105,10 +104,10 @@ export const whyArise = {
 export const community = {
   images: [
     // Product photos, alternating men and women, none repeated from the category cards.
-    { src: "/products/classic-hoodie/black/arise-classic-hoodie-black-men-front.webp", alt: "Man swinging a medicine ball in a black ARISE pullover hoodie" },
+    { src: "/products/classic-hoodie/black/arise-classic-hoodie-black-studio-men-front.webp", alt: "Man wearing a black ARISE pullover hoodie, hands in the front pocket" },
     { src: "/products/terry-joggers/grey/arise-terry-joggers-grey-women-front.webp", alt: "Woman doing footwork drills in grey ARISE terry joggers" },
-    { src: "/products/zip-hoodie/navy/arise-zip-hoodie-navy-men-front.webp", alt: "Man curling dumbbells in a navy ARISE zip hoodie" },
+    { src: "/products/compression-half-sleeve/white/arise-compression-half-sleeve-white-studio-men-front.webp", alt: "Man wearing a white ARISE half-sleeve compression top" },
     { src: "/products/waffle-henley/black/arise-waffle-henley-black-women-front.webp", alt: "Woman training on a cardio machine in a black ARISE waffle henley" },
-    { src: "/products/terry-joggers/black/arise-terry-joggers-black-men-front.webp", alt: "Man in a squat stance wearing black ARISE terry joggers" },
+    { src: "/products/terry-joggers/black/arise-terry-joggers-black-studio-men-front.webp", alt: "Man wearing black ARISE terry joggers" },
   ],
 };

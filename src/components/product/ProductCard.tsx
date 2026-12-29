@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { siteConfig } from "@/lib/site";
-import { getDiscountPercent, getModelImages, isOnSale, type Model, type Product } from "@/data/products";
+import { getCardImages, getDiscountPercent, isOnSale, type Model, type Product } from "@/data/products";
 import { ImagePlaceholder } from "./ImagePlaceholder";
 import { Price } from "./Price";
 
@@ -26,13 +26,13 @@ type ProductCardProps = {
   product: Product;
   /** "sale" swaps the colour swatches for the flash-sale progress bar. */
   variant?: "default" | "sale";
-  /** Show the photos on this model (For him / For her pages). Default: the product's first photos. */
+  /** Lead with the photo on this model (For him / For her) and open the product page on that edit. */
   model?: Model;
 };
 
 export function ProductCard({ product, variant = "default", model }: ProductCardProps) {
-  const href = `/shop/${product.slug}`;
-  const [main, hover] = getModelImages(product, model);
+  const href = `/shop/${product.slug}${model ? `?for=${model}` : ""}`;
+  const [main, hover] = getCardImages(product, model);
   const badge = getBadge(product);
 
   return (
@@ -43,7 +43,7 @@ export function ProductCard({ product, variant = "default", model }: ProductCard
         ) : (
           <ImagePlaceholder name={product.name} />
         )}
-        {/* Second photo (back view) cross-fades in on hover, on devices that can hover. */}
+        {/* Second photo cross-fades in on hover, on devices that can hover. */}
         {hover && (
           <Image
             src={hover.src}

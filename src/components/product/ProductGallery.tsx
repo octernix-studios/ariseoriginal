@@ -75,6 +75,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
               sizes="(min-width: 1024px) 50vw, 90vw"
               loading={i === 0 ? "eager" : undefined}
               fetchPriority={i === 0 ? "high" : undefined}
+              quality={90}
               className="object-cover transition-[scale] duration-300 ease-out"
             />
           </li>
