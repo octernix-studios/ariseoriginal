@@ -57,7 +57,7 @@ export const occasionLabels: Record<Occasion, string> = {
 export type Model = "men" | "women";
 
 export type ProductImage = {
-  /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-product-front.webp". */
+  /** Path under /public, e.g. "/products/zip-hoodie/black/arise-zip-hoodie-black-panel-product-front.webp". */
   src: string;
   /** Describe the photo for screen readers and SEO. */
   alt: string;
@@ -118,13 +118,13 @@ type ShotList = { men?: View[]; women?: View[] };
 const frontBack: View[] = ["front", "back"];
 const allViews: View[] = ["front", "side", "back"];
 
-/** File name part per model. Women become "studio-women" once the studio photos replace the gym ones. */
-const modelFile: Record<Model, string> = { men: "studio-men", women: "women" };
+/** File name part per model. "panel" is the hero's panel wall behind the garment. */
+const modelFile: Record<Model, string> = { men: "panel-men", women: "women" };
 
 /**
  * The photos of one colour, in gallery order: the product on its own, then men, then women.
  * Files follow one SEO-friendly pattern:
- * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<product|studio-men|women>-<front|side|back>.webp`.
+ * `public/products/<slug>/<colour>/arise-<slug>-<colour>-<panel-product|panel-men|women>-<front|side|back>.webp`.
  * Give a replaced photo a new name: browsers and the image cache keep the old one under the same name.
  */
 function shots(slug: string, colour: string, alt: string, { men = allViews, women = frontBack }: ShotList = {}): ProductImage[] {
@@ -137,7 +137,7 @@ function shots(slug: string, colour: string, alt: string, { men = allViews, wome
       view,
     }));
   return [
-    ...frontBack.map((view) => ({ src: src("product", view), alt: `${alt}, ${view} view`, view })),
+    ...frontBack.map((view) => ({ src: src("panel-product", view), alt: `${alt}, ${view} view`, view })),
     ...onModel("men", men),
     ...onModel("women", women),
   ];

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -71,6 +72,11 @@ export function CartView() {
     opening.current = true;
     const customer = Object.fromEntries(new FormData(e.currentTarget)) as Customer;
     setStatus({ kind: "working" });
+    // Stays under the button too, because the toast disappears.
+    const fail = (message: string) => {
+      setStatus({ kind: "error", message });
+      toast.error(message);
+    };
 
     try {
       const request = JSON.stringify({ items: lines.map(({ productId, colour, size, qty }) => ({ productId, colour, size, qty })), customer });
@@ -79,17 +85,19 @@ export function CartView() {
         const created = (await res.json()) as CreateOrderResponse;
         if (created.ok && created.amount !== toPaise(total)) {
           // This tab was open while a price changed.
-          return setStatus({ kind: "error", message: "A price in your bag has changed. Refresh the page to see the new total." });
+          return fail("A price in your bag has changed. Refresh the page to see the new total.");
         }
-        if (!created.ok) return setStatus({ kind: "error", message: created.error });
+        if (!created.ok) return fail(created.error);
         lastOrder.current = { request, order: created };
       }
       const { order } = lastOrder.current;
 
       if (!(await loadRazorpay()) || !window.Razorpay) {
-        return setStatus({ kind: "error", message: "The payment window didn't load. Check your connection and try again." });
+        return fail("The payment window didn't load. Check your connection and try again.");
       }
 
+      // Set once a payment attempt has an outcome, so closing the window isn't called a cancellation.
+      let attempted = false;
       const rzp = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
@@ -100,6 +108,7 @@ export function CartView() {
         prefill: { name: customer.name, email: customer.email, contact: customer.phone.replace(/\D/g, "").slice(-10) },
         theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim() },
         handler: async (payment) => {
+          attempted = true;
           setStatus({ kind: "working", message: "Confirming your payment…" });
           try {
             const verify = await fetch("/api/razorpay/verify-payment", {
@@ -120,19 +129,25 @@ export function CartView() {
         },
         config: paymentConfig,
         modal: {
-          ondismiss: () =>
-            setStatus((s) => (s.kind === "working" && !s.message ? { kind: "info", message: "Payment cancelled. Your bag is saved, so you can try again." } : s)),
+          ondismiss: () => {
+            if (attempted) return;
+            const message = "Payment cancelled. Your bag is saved, so you can try again.";
+            setStatus({ kind: "info", message });
+            toast.info(message);
+          },
         },
       });
-      rzp.on("payment.failed", (r) =>
+      // No toast here: the payment window is still open and would cover it.
+      rzp.on("payment.failed", (r) => {
+        attempted = true;
         setStatus({
           kind: "error",
           message: `Payment failed${r.error.description ? `: ${r.error.description}` : ""}. Try again or use another method. If any money was debited, your bank will return it.`,
-        }),
-      );
+        });
+      });
       rzp.open();
     } catch {
-      setStatus({ kind: "error", message: "Something went wrong. Check your connection and try again." });
+      fail("Something went wrong. Check your connection and try again.");
     } finally {
       opening.current = false;
     }
@@ -210,6 +225,7 @@ export function CartView() {
                   key={f.name}
                   name={f.name}
                   label={f.label}
+                  errorText={f.errorText}
                   type={f.type ?? "text"}
                   inputMode={f.inputMode}
                   autoComplete={f.autoComplete}

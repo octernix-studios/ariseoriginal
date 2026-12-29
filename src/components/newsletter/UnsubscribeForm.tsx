@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
+import { toast } from "sonner";
 import { buttonClass } from "@/components/ui/Button";
 import { unsubscribe, type NewsletterState } from "@/lib/newsletter";
 
@@ -9,7 +10,12 @@ const initial: NewsletterState = { status: "idle", message: "" };
 
 export function UnsubscribeForm() {
   const id = useSearchParams().get("id") ?? "";
-  const [state, action, pending] = useActionState(unsubscribe, initial);
+  const [state, action, pending] = useActionState(async (prev: NewsletterState, form: FormData) => {
+    const next = await unsubscribe(prev, form);
+    if (next.status === "done") toast.success("You're unsubscribed.");
+    else toast.error(next.message);
+    return next;
+  }, initial);
 
   return (
     <form action={action}>
@@ -19,7 +25,7 @@ export function UnsubscribeForm() {
           {pending ? "Unsubscribing…" : "Unsubscribe"}
         </button>
       )}
-      <p aria-live="polite" className="type-body mt-5 empty:hidden">
+      <p className="type-body mt-5 empty:hidden">
         {state.message}
       </p>
     </form>

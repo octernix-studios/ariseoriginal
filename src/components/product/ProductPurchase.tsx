@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cart } from "@/lib/cart";
@@ -26,7 +28,8 @@ type ProductPurchaseProps = {
  */
 export function ProductPurchase({ product, colour, onColourChange }: ProductPurchaseProps) {
   const [size, setSize] = useState<Size | null>(null);
-  const [status, setStatus] = useState<"idle" | "added" | "needSize">("idle");
+  const [needSize, setNeedSize] = useState(false);
+  const router = useRouter();
 
   const stock = size ? getStock(product, colour, size) : 0;
   const soldOut = !product.colours.some((c) => product.sizes.some((s) => (c.stock[s] ?? 0) > 0));
@@ -34,15 +37,22 @@ export function ProductPurchase({ product, colour, onColourChange }: ProductPurc
 
   const pickColour = (name: string) => {
     onColourChange(name);
-    setStatus("idle");
+    setNeedSize(false);
     // Keep the size only if it's still available in the new colour.
     if (size && getStock(product, name, size) === 0) setSize(null);
   };
 
   const addToBag = () => {
-    if (!size) return setStatus("needSize");
+    if (!size) {
+      setNeedSize(true);
+      toast.error("Pick a size first.", { id: "bag" });
+      return;
+    }
     cart.add({ productId: product.id, colour, size, qty: 1 });
-    setStatus("added");
+    toast.success(`${product.name} (${colour}, ${size}) is in your bag.`, {
+      id: "bag",
+      action: { label: "View bag", onClick: () => router.push("/cart") },
+    });
   };
 
   return (
@@ -95,7 +105,7 @@ export function ProductPurchase({ product, colour, onColourChange }: ProductPurc
                   disabled={out}
                   onChange={() => {
                     setSize(s);
-                    setStatus("idle");
+                    setNeedSize(false);
                   }}
                   className="sr-only"
                 />
@@ -105,8 +115,8 @@ export function ProductPurchase({ product, colour, onColourChange }: ProductPurc
             );
           })}
         </div>
-        <p id="size-hint" aria-live="polite" className={cn("type-caption mt-3", status === "needSize" ? "text-accent" : "text-muted")}>
-          {status === "needSize"
+        <p id="size-hint" className={cn("type-caption mt-3", needSize ? "text-accent" : "text-muted")}>
+          {needSize
             ? "Pick a size first."
             : size && stock <= LOW_STOCK
               ? `Only ${stock} left in ${colour}, size ${size}.`
@@ -117,22 +127,10 @@ export function ProductPurchase({ product, colour, onColourChange }: ProductPurc
       {soldOut ? (
         <p className={buttonClass("solid", "w-full cursor-not-allowed opacity-50")}>Sold out</p>
       ) : canBuy ? (
-        <div>
-          <button type="button" onClick={addToBag} className={buttonClass("solid", "w-full")}>
-            Add to bag
-            <Icon name="plus" />
-          </button>
-          <p aria-live="polite" className="type-small mt-3 min-h-5">
-            {status === "added" && (
-              <>
-                Added to your bag.{" "}
-                <Link href="/cart" className="font-semibold underline underline-offset-4">
-                  View bag
-                </Link>
-              </>
-            )}
-          </p>
-        </div>
+        <button type="button" onClick={addToBag} className={buttonClass("solid", "w-full")}>
+          Add to bag
+          <Icon name="plus" />
+        </button>
       ) : (
         <div>
           <p aria-disabled className={buttonClass("solid", "w-full cursor-not-allowed opacity-60")}>
