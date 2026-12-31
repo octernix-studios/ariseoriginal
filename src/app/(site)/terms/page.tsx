@@ -31,8 +31,12 @@ export default function TermsPage() {
 
       <h2>Orders and payment</h2>
       <p>
-        An order is confirmed when payment succeeds and we send you a confirmation. Payments are processed by Razorpay; by
-        paying you also agree to Razorpay&apos;s terms. We may refuse or cancel an order we suspect is fraudulent, in which
+        {siteConfig.cod ? (
+          <>An order is confirmed when we send you a confirmation. Orders are cash on delivery: you pay the full amount to the courier when the parcel arrives.</>
+        ) : (
+          <>An order is confirmed when payment succeeds and we send you a confirmation. Payments are processed by Razorpay; by paying you also agree to Razorpay&apos;s terms.</>
+        )}{" "}
+        We may refuse or cancel an order we suspect is fraudulent, in which
         case any payment is refunded.
       </p>
 

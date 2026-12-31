@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Worldwide shipping, free across India over a minimum order, easy exchanges, secure payments and fit help from the ARISE team.",
+  description: `Worldwide shipping, free across India over a minimum order, easy exchanges, ${siteConfig.cod ? "cash on delivery" : "secure payments"} and fit help from the ARISE team.`,
   alternates: { canonical: "/services" },
 };
 
@@ -33,8 +33,8 @@ const services: { icon: IconName; title: string; body: string; href: string; cta
   },
   {
     icon: "rupee",
-    title: "Secure payments",
-    body: "UPI, cards and netbanking through Razorpay. Prices include GST, with no hidden charges.",
+    title: siteConfig.cod ? "Cash on delivery" : "Secure payments",
+    body: `${siteConfig.cod ? "Pay in cash when your order arrives, anywhere in India." : "UPI, cards and netbanking through Razorpay."} Prices include GST, with no hidden charges.`,
     href: "/pricing",
     cta: "See pricing",
   },

@@ -16,16 +16,20 @@ export const siteConfig = {
   // Production serves on www (the apex domain redirects there).
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ariseoriginal.com",
   locale: "en_IN",
-  // Search-engine indexing. Kept false until the client provides real reviews and the business
-  // address; true lets Google index the site. false puts noindex on every page and drops the
-  // sitemap from robots.txt.
-  indexable: false,
+  // Search-engine indexing. On since the COD launch (user's decision, 31 Dec 2026). false puts
+  // noindex on every page and drops the sitemap from robots.txt.
+  indexable: true,
   /**
    * Online checkout (cart + Razorpay). Off until the client's Razorpay account is live:
    * products then show a "Coming soon" badge and button instead of the bag.
    * Turn on per environment with NEXT_PUBLIC_CHECKOUT_ENABLED=true.
    */
   checkoutEnabled: process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === "true",
+  /**
+   * TEMPORARY: cash on delivery only, until the client's live Razorpay keys are ready.
+   * To go back to Razorpay, set NEXT_PUBLIC_PAYMENT_MODE=razorpay and redeploy.
+   */
+  cod: process.env.NEXT_PUBLIC_PAYMENT_MODE !== "razorpay",
   // PLACEHOLDER: confirm the free-shipping threshold and the flat fee below it (₹, GST inclusive).
   // Both apply within India. International orders are taken by message for now (checkout is India-only).
   freeShippingOver: 1999,
@@ -62,6 +66,6 @@ export const siteConfig = {
     returnDays: 7,
     dispatchDays: "1–2 business days",
     deliveryDays: "3–7 business days",
-    lastUpdated: "29 December 2026",
+    lastUpdated: "31 December 2026",
   },
 } as const;

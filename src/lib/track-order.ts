@@ -7,7 +7,7 @@ import { rateLimit } from "./server/rate-limit";
 export type TrackedOrder = {
   orderNo: string;
   date: string;
-  /** Position in the timeline: 0 paid, 1 packed, 2 shipped, 3 delivered. */
+  /** Position in the timeline: 0 paid (or placed, for COD), 1 packed, 2 shipped, 3 delivered. */
   step: number;
   /** Set when the order isn't on the normal path (payment not received, cancelled, returned). */
   notice?: string;
@@ -67,7 +67,7 @@ export async function trackOrder(_prev: TrackState, form: FormData): Promise<Tra
       // Anything else typed in the payment cell (e.g. "Refunded") is shown as it is.
       notice: unpaid
         ? "We haven't received a payment for this order. If money was debited, contact us and we'll check."
-        : payment !== "Paid"
+        : payment !== "Paid" && payment.toUpperCase() !== "COD"
           ? payment
           : shipping && step === -1
             ? shipping

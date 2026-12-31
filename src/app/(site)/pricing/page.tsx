@@ -67,7 +67,7 @@ export default function PricingPage() {
             <h2>Payment</h2>
             <ul>
               <li>All prices include GST.</li>
-              <li>Pay by UPI, card or netbanking through Razorpay.</li>
+              <li>{siteConfig.cod ? "Cash on delivery across India." : "Pay by UPI, card or netbanking through Razorpay."}</li>
               <li>Sale prices show the original price struck through, so you always see the saving.</li>
             </ul>
           </Prose>

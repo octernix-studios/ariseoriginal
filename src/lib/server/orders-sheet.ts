@@ -5,7 +5,7 @@ import type { Customer } from "@/lib/checkout";
 
 /**
  * The "Orders" tab: one row per order, added when the customer continues to payment
- * and updated by the Razorpay webhook. The client fills in the last three columns
+ * and updated by the Razorpay webhook. Cash on delivery orders are added once, as "COD". The client fills in the last three columns
  * (shipping status, courier, tracking link), which the Track order page reads.
  *
  * Columns are found by position, so don't reorder them in the sheet.
@@ -33,7 +33,7 @@ export const ORDER_COLUMNS = [
 
 type Column = (typeof ORDER_COLUMNS)[number];
 export type OrderRow = Record<Column, string>;
-export type PaymentStatus = "Payment pending" | "Paid" | "Failed";
+export type PaymentStatus = "Payment pending" | "Paid" | "Failed" | "COD";
 
 const letter = (column: Column) => String.fromCharCode(65 + ORDER_COLUMNS.indexOf(column));
 const range = (cells: string) => `${TAB}!${cells}`;

@@ -19,7 +19,7 @@ export default function ShippingPolicyPage() {
       <p>We ship worldwide.</p>
       <ul>
         <li>
-          <strong>Within India:</strong> order online and pay at checkout.
+          <strong>Within India:</strong> order online and {siteConfig.cod ? "pay in cash on delivery" : "pay at checkout"}.
         </li>
         <li>
           <strong>Outside India:</strong> email <a href={`mailto:${contact.email}`}>{contact.email}</a> or DM us on
@@ -33,7 +33,7 @@ export default function ShippingPolicyPage() {
         <li>Free shipping on orders of {formatPrice(siteConfig.freeShippingOver)} or more.</li>
         <li>A flat fee of {formatPrice(siteConfig.shippingFee)} on orders below that.</li>
       </ul>
-      <p>Any shipping charge is shown in your order summary before you pay.</p>
+      <p>Any shipping charge is shown in your order summary before you order.</p>
 
       <h2>International shipping charges</h2>
       <p>
@@ -43,7 +43,7 @@ export default function ShippingPolicyPage() {
 
       <h2>Dispatch and delivery times</h2>
       <p>
-        Orders are packed and dispatched within {policy.dispatchDays} of payment. Delivery within India normally takes{" "}
+        Orders are packed and dispatched within {policy.dispatchDays} of {siteConfig.cod ? "your order" : "payment"}. Delivery within India normally takes{" "}
         {policy.deliveryDays} after dispatch, depending on your location; we confirm international delivery times with
         your quote. Remote areas may take longer. Orders placed on
         Sundays or public holidays are dispatched on the next business day.

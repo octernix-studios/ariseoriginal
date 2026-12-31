@@ -14,7 +14,7 @@ import { trackOrder, type TrackState, type TrackedOrder } from "@/lib/track-orde
 const { policy, contact } = siteConfig;
 
 const STEPS: { label: string; icon: IconName; text: string }[] = [
-  { label: "Order confirmed", icon: "check", text: "Your payment is in and we've emailed your order number." },
+  { label: "Order confirmed", icon: "check", text: siteConfig.cod ? "Your order is in and we've emailed your order number." : "Your payment is in and we've emailed your order number." },
   { label: "Packed", icon: "box", text: `Packed and dispatched within ${policy.dispatchDays}.` },
   { label: "Shipped", icon: "truck", text: "The courier and tracking link show up on this page." },
   { label: "Delivered", icon: "home", text: `Usually ${policy.deliveryDays} after dispatch within India.` },

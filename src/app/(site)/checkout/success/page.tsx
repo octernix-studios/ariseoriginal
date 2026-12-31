@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 export default function CheckoutSuccessPage() {
   return (
     <Container className="max-w-intro py-20 text-center lg:py-28">
-      <p className="type-eyebrow text-muted">Payment received</p>
+      <p className="type-eyebrow text-muted">{siteConfig.cod ? "Cash on delivery" : "Payment received"}</p>
       <h1 className="type-hero mt-3">Order placed</h1>
       <p className="type-body mt-6 text-muted">
         Thanks for choosing {siteConfig.name}. We&apos;re packing your order and will ship it in{" "}
-        {siteConfig.policy.dispatchDays}. Questions? Email {siteConfig.contact.email} or message us on Instagram.
+        {siteConfig.policy.dispatchDays}.{siteConfig.cod && " Pay in cash when it arrives. Save your order number to track it."} Questions? Email {siteConfig.contact.email} or message us on Instagram.
       </p>
       <Suspense>
         <PaymentReference />

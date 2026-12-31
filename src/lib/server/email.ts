@@ -8,8 +8,10 @@ import type { NoteItem } from "./order";
  * RESEND_FROM must be on a domain verified in Resend. Until then Resend's test
  * sender (onboarding@resend.dev) only delivers to the Resend account's own email.
  */
-export type PaidOrder = {
+export type OrderEmail = {
   orderNo: string;
+  /** Cash on delivery: nothing has been paid yet, and paymentId is empty. */
+  cod?: boolean;
   paymentId: string;
   /** Rupees. */
   amount: number;
@@ -84,17 +86,17 @@ async function send(email: Email, key: string) {
 
 const itemLines = (items: NoteItem[]) => items.map((i) => `${i.name} (${i.colour}, ${i.size}) × ${i.qty}`).join("\n");
 
-export const sendStoreEmail = (o: PaidOrder) =>
+export const sendStoreEmail = (o: OrderEmail) =>
   send(
     {
       to: storeInbox(),
       replyTo: o.email ? [o.email] : undefined,
-      subject: `New order ${o.orderNo}: ${formatPrice(o.amount)} from ${o.name || "a customer"}`,
-      intro: "A new order has been paid. Pack it, then update its shipping status, courier and tracking link in the Orders sheet.",
+      subject: `New ${o.cod ? "COD " : ""}order ${o.orderNo}: ${formatPrice(o.amount)} from ${o.name || "a customer"}`,
+      intro: `${o.cod ? "A new cash on delivery order is in. Collect the amount below on delivery." : "A new order has been paid."} Pack it, then update its shipping status, courier and tracking link in the Orders sheet.`,
       rows: [
         ["Order", o.orderNo],
         ["Items", itemLines(o.items)],
-        ["Amount", formatPrice(o.amount)],
+        [o.cod ? "Collect in cash" : "Amount", formatPrice(o.amount)],
         ["Name", o.name],
         ["Phone", o.phone],
         ["Email", o.email],
@@ -102,26 +104,26 @@ export const sendStoreEmail = (o: PaidOrder) =>
         ["Payment id", o.paymentId],
       ],
     },
-    `store-${o.paymentId}`,
+    `store-${o.paymentId || o.orderNo}`,
   );
 
-export const sendCustomerEmail = (o: PaidOrder) =>
+export const sendCustomerEmail = (o: OrderEmail) =>
   send(
     {
       to: [o.email],
       replyTo: storeInbox(),
       subject: `Your ${siteConfig.name} order ${o.orderNo} is confirmed`,
-      intro: `Hi ${o.name},\n\nThanks for your order. We've received your payment and will ship it in ${siteConfig.policy.dispatchDays}. Questions? Just reply to this email.`,
+      intro: `Hi ${o.name},\n\nThanks for your order. ${o.cod ? "We'll" : "We've received your payment and will"} ship it in ${siteConfig.policy.dispatchDays}.${o.cod ? " Please keep the cash ready for the courier." : ""} Questions? Just reply to this email.`,
       rows: [
         ["Order number", o.orderNo],
         ["Items", itemLines(o.items)],
-        ["Total paid", formatPrice(o.amount)],
+        [o.cod ? "Pay on delivery" : "Total paid", formatPrice(o.amount)],
         ["Delivering to", `${o.address}\n${o.phone}`],
         ["Payment id", o.paymentId],
       ],
       link: { href: `${siteConfig.url}/track-order?order=${o.orderNo}`, label: "Track your order" },
     },
-    `customer-${o.paymentId}`,
+    `customer-${o.paymentId || o.orderNo}`,
   );
 
 export const sendWelcomeEmail = (email: string, unsubscribeId: string) =>

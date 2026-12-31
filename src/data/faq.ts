@@ -17,15 +17,17 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
       {
         q: "How do I place an order?",
         a: siteConfig.checkoutEnabled
-          ? "Pick your colour and size, add it to your bag and check out. Payment is handled securely by Razorpay."
+          ? `Pick your colour and size, add it to your bag and check out. ${siteConfig.cod ? "You pay in cash when it arrives." : "Payment is handled securely by Razorpay."}`
           : `Online orders open soon. Follow us on Instagram (${social.instagram.handle}) to hear the moment they do.`,
       },
       {
         q: "Which payment methods do you accept?",
-        a: "UPI (Google Pay, PhonePe, Paytm and others), debit and credit cards, and netbanking, all through Razorpay. We never see or store your card details.",
+        a: siteConfig.cod
+          ? "Cash on delivery for now, across India. Online payment by UPI, card and netbanking is coming soon."
+          : "UPI (Google Pay, PhonePe, Paytm and others), debit and credit cards, and netbanking, all through Razorpay. We never see or store your card details.",
       },
-      { q: "Do you offer cash on delivery?", a: "Not right now. All orders are prepaid, which keeps our prices low." },
-      { q: "Are prices inclusive of GST?", a: "Yes. Every price on the site includes GST. Shipping, if any, is shown before you pay." },
+      { q: "Do you offer cash on delivery?", a: siteConfig.cod ? "Yes, across India. Pay in cash when your order arrives." : "Not right now. All orders are prepaid, which keeps our prices low." },
+      { q: "Are prices inclusive of GST?", a: "Yes. Every price on the site includes GST. Shipping, if any, is shown before you order." },
     ],
   },
   {
@@ -59,7 +61,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
         a: `Yes, within ${policy.returnDays} days of delivery, as long as it's unworn, unwashed and has its tags on. See the refund policy for details.`,
       },
       { q: "How do I start a return?", a: `Email ${contact.email} or DM us on Instagram with your order details and the reason. We'll guide you through it.` },
-      { q: "When will I get my refund?", a: "Once we receive and check the item, we refund to your original payment method within 5–7 business days." },
+      { q: "When will I get my refund?", a: `Once we receive and check the item, we refund ${siteConfig.cod ? "cash on delivery orders to your UPI or bank account" : "to your original payment method"} within 5–7 business days.` },
     ],
   },
   {

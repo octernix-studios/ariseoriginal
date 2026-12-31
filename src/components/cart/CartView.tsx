@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatPrice, getImages, toPaise } from "@/data/products";
 import { ImagePlaceholder } from "@/components/product/ImagePlaceholder";
 import { cart, priceCart, useCart, type PricedLine } from "@/lib/cart";
-import { customerFields, type CreateOrderResponse, type Customer } from "@/lib/checkout";
+import { customerFields, type CreateOrderResponse, type Customer, type PlaceCodOrderResponse } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
 import { loadRazorpay, paymentConfig } from "@/lib/razorpay-checkout";
 import { siteConfig } from "@/lib/site";
@@ -53,6 +53,9 @@ export function CartView() {
   // Reused when the customer closes the payment window and tries again, so one order is one sheet row.
   const lastOrder = useRef<{ request: string; order: Extract<CreateOrderResponse, { ok: true }> } | null>(null);
 
+  // The same id is sent when an unchanged COD order is retried, so it can't be placed twice.
+  const codTry = useRef<{ request: string; requestId: string } | null>(null);
+
   // Blocks a second click that lands before the button is disabled.
   const opening = useRef(false);
 
@@ -80,6 +83,21 @@ export function CartView() {
 
     try {
       const request = JSON.stringify({ items: lines.map(({ productId, colour, size, qty }) => ({ productId, colour, size, qty })), customer });
+
+      if (siteConfig.cod) {
+        if (codTry.current?.request !== request) codTry.current = { request, requestId: crypto.randomUUID() };
+        const res = await fetch("/api/cod/place-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...JSON.parse(request), total, requestId: codTry.current.requestId }),
+        });
+        const placed = (await res.json()) as PlaceCodOrderResponse;
+        if (!placed.ok) return fail(placed.error);
+        cart.clear();
+        router.push(`/checkout/success?order=${placed.orderNo}`);
+        return;
+      }
+
       if (lastOrder.current?.request !== request) {
         const res = await fetch("/api/razorpay/create-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: request });
         const created = (await res.json()) as CreateOrderResponse;
@@ -238,13 +256,17 @@ export function CartView() {
             </fieldset>
 
             <button type="submit" disabled={working} className={buttonClass("solid", "mt-6 w-full disabled:opacity-60")}>
-              {working ? status.message ?? "Opening payment…" : `Pay ${formatPrice(total)}`}
+              {working
+                ? status.message ?? (siteConfig.cod ? "Placing your order…" : "Opening payment…")
+                : siteConfig.cod ? "Place order" : `Pay ${formatPrice(total)}`}
               {!working && <Icon name="arrowRight" />}
             </button>
             <p role="status" className={cn("type-small mt-4", status.kind === "error" ? "text-accent" : "text-muted")}>
               {status.kind === "error" || status.kind === "info"
                 ? status.message
-                : "Secure payment by Razorpay: UPI, cards and netbanking."}
+                : siteConfig.cod
+                  ? `Cash on delivery: pay ${formatPrice(total)} when your order arrives.`
+                  : "Secure payment by Razorpay: UPI, cards and netbanking."}
             </p>
           </form>
         ) : (

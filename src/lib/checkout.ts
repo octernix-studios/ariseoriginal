@@ -17,6 +17,8 @@ export type CreateOrderResponse =
   | { ok: true; orderNo: string; orderId: string; amount: number; currency: "INR"; keyId: string }
   | { ok: false; error: string };
 
+export type PlaceCodOrderResponse = { ok: true; orderNo: string } | { ok: false; error: string };
+
 /** Field rules, used for browser validation attributes and re-checked on the server. */
 export const customerFields: {
   name: keyof Customer;

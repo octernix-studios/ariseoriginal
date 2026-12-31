@@ -19,7 +19,7 @@ const isTooFast = rateLimit(20);
  * as "Payment pending" before the payment window opens.
  */
 export async function POST(request: Request) {
-  if (!siteConfig.checkoutEnabled || !hasEnv("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET")) {
+  if (!siteConfig.checkoutEnabled || siteConfig.cod || !hasEnv("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET")) {
     return reply({ ok: false, error: "Online checkout isn't open yet. Please check back soon." }, 503);
   }
 
